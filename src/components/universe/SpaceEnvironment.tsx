@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import GalaxyShader from "./GalaxyShader";
 
 interface SpaceEnvironmentProps {
   reducedMotion: boolean;
@@ -14,151 +16,172 @@ export default function SpaceEnvironment({
   isTablet,
 }: SpaceEnvironmentProps) {
   const starsRef = useRef<THREE.Points>(null);
-  const galaxyRef = useRef<THREE.Mesh>(null);
 
-  // Procedural swirling Milky Way / Galaxy Nebula texture visible through the porthole
-  const galaxyTexture = useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 1024;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-
-    ctx.fillStyle = "#040714";
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    // Outer deep cyan-indigo nebula wash
-    const bgGrad = ctx.createRadialGradient(512, 512, 40, 512, 512, 500);
-    bgGrad.addColorStop(0, "rgba(255, 230, 170, 0.95)");
-    bgGrad.addColorStop(0.14, "rgba(255, 79, 216, 0.78)");
-    bgGrad.addColorStop(0.35, "rgba(0, 229, 255, 0.45)");
-    bgGrad.addColorStop(0.65, "rgba(30, 27, 75, 0.55)");
-    bgGrad.addColorStop(1, "rgba(4, 7, 20, 1)");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    // Spiral galaxy arms
-    ctx.save();
-    ctx.translate(512, 512);
-    for (let arm = 0; arm < 3; arm++) {
-      ctx.rotate((Math.PI * 2) / 3);
-      for (let i = 0; i < 160; i++) {
-        const angle = i * 0.045;
-        const dist = 18 + i * 2.7;
-        const x = Math.cos(angle) * dist;
-        const y = Math.sin(angle) * dist * 0.78;
-        const radius = 14 + (i % 7) * 5;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        if (i % 2 === 0) {
-          g.addColorStop(0, "rgba(0, 229, 255, 0.16)");
-        } else {
-          g.addColorStop(0, "rgba(255, 79, 216, 0.14)");
-        }
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-
-    // Crisp stars
-    for (let i = 0; i < 650; i++) {
-      const s1 = Math.sin(i * 19.31) * 43758.5453;
-      const s2 = Math.sin(i * 73.17) * 43758.5453;
-      const rx = s1 - Math.floor(s1);
-      const ry = s2 - Math.floor(s2);
-      const r = (i % 5 === 0 ? 2.1 : 1.0);
-      ctx.fillStyle = i % 7 === 0 ? "#00E5FF" : i % 11 === 0 ? "#FF4FD8" : "#FFFFFF";
-      ctx.globalAlpha = 0.4 + (i % 6) * 0.1;
-      ctx.beginPath();
-      ctx.arc(rx * 1024, ry * 1024, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.needsUpdate = true;
-    return tex;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      galaxyTexture?.dispose();
-    };
-  }, [galaxyTexture]);
-
-  const starCount = isTablet ? 260 : 520;
+  const starCount = isTablet ? 280 : 560;
   const starPositions = useMemo(() => {
     const pos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       const s1 = Math.sin(i * 12.9898) * 43758.5453;
       const s2 = Math.sin(i * 78.233) * 43758.5453;
       const s3 = Math.sin(i * 39.425) * 43758.5453;
-      pos[i * 3] = ((s1 - Math.floor(s1)) - 0.5) * 22;
-      pos[i * 3 + 1] = ((s2 - Math.floor(s2)) - 0.2) * 14;
-      pos[i * 3 + 2] = -4.5 - (s3 - Math.floor(s3)) * 12;
+      pos[i * 3] = ((s1 - Math.floor(s1)) - 0.5) * 24;
+      pos[i * 3 + 1] = ((s2 - Math.floor(s2)) - 0.1) * 12;
+      pos[i * 3 + 2] = -5.2 - (s3 - Math.floor(s3)) * 10;
     }
     return pos;
   }, [starCount]);
 
   useFrame((_, delta) => {
-    if (reducedMotion) return;
-    if (galaxyRef.current) {
-      galaxyRef.current.rotation.z += delta * 0.025;
-    }
-    if (starsRef.current) {
-      starsRef.current.rotation.z -= delta * 0.008;
+    if (!reducedMotion && starsRef.current) {
+      starsRef.current.rotation.z += delta * 0.004;
     }
   });
 
   return (
     <group>
-      <color attach="background" args={["#040714"]} />
-      <fog attach="fog" args={["#050816", 9, 26]} />
+      <color attach="background" args={["#070814"]} />
+      <fog attach="fog" args={["#090B1A", 10, 26]} />
 
-      {/* Well-lit cabin + dramatic cyan/magenta/amber lighting */}
-      <hemisphereLight args={["#93C5FD", "#1E293B", 1.45]} />
-      <directionalLight position={[2, 6, 5]} intensity={1.65} color="#F8FAFC" />
-      <pointLight position={[-3.0, 2.4, 1.4]} intensity={4.0} distance={14} color="#00E5FF" />
-      <pointLight position={[3.0, 2.4, 1.4]} intensity={4.0} distance={14} color="#FF4FD8" />
-      <pointLight position={[0, 2.2, -2.6]} intensity={4.5} distance={14} color="#A855F7" />
-      <pointLight position={[0, 1.6, 1.6]} intensity={2.4} distance={10} color="#E0F2FE" />
+      {/* Studio & Interior PBR Environment Map (realistic metallic & glass reflections) */}
+      <Environment resolution={256}>
+        <group rotation={[-Math.PI / 3, 0, 0]}>
+          {/* Overhead violet/indigo skylight reflection */}
+          <Lightformer
+            form="circle"
+            intensity={2.2}
+            color="#A855F7"
+            scale={[5, 5, 1]}
+            position={[0, 4, -1]}
+          />
+          {/* Blue window reflection */}
+          <Lightformer
+            form="rect"
+            intensity={2.8}
+            color="#38BDF8"
+            scale={[7, 3.5, 1]}
+            position={[0, 1.5, -5]}
+          />
+          {/* Warm pink accent on left */}
+          <Lightformer
+            form="rect"
+            intensity={1.6}
+            color="#F472B6"
+            scale={[4, 2, 1]}
+            position={[-4, 1, 0]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          {/* Cool cyan workstation accent on right */}
+          <Lightformer
+            form="rect"
+            intensity={1.6}
+            color="#60A5FA"
+            scale={[4, 2, 1]}
+            position={[4, 1, 0]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+        </group>
+      </Environment>
 
-      {/* Swirling Galaxy Backdrop behind the Porthole */}
-      <mesh ref={galaxyRef} position={[0, 2.0, -7.8]}>
-        <planeGeometry args={[18, 18]} />
-        {galaxyTexture ? (
-          <meshBasicMaterial map={galaxyTexture} />
-        ) : (
-          <meshBasicMaterial color="#0D1326" />
-        )}
-      </mesh>
+      {/* Multi-layered Interior Lighting */}
+      <hemisphereLight args={["#C4B5FD", "#1E1B3A", 0.68]} />
 
-      {/* Deep space stars */}
+      {/* Cool blue light streaming in from the panoramic space window */}
+      <directionalLight
+        position={[0, 3.4, -4.5]}
+        intensity={1.45}
+        color="#7DD3FC"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-bias={-0.0005}
+      />
+
+      {/* Soft overhead purple/violet fill from the recessed galaxy ceiling */}
+      <pointLight
+        position={[0, 3.55, -0.5]}
+        intensity={2.8}
+        distance={11}
+        decay={1.8}
+        color="#A855F7"
+      />
+
+      {/* Warm magenta/pink accent over the bed & lounge */}
+      <pointLight
+        position={[-2.6, 1.8, 0.4]}
+        intensity={2.4}
+        distance={8}
+        decay={2}
+        color="#F472B6"
+      />
+
+      {/* Crisp cyan-blue accent at the developer workstation */}
+      <pointLight
+        position={[2.4, 2.0, 0.2]}
+        intensity={2.2}
+        distance={7}
+        decay={2}
+        color="#38BDF8"
+      />
+
+      {/* Soft interior room fill so the back wall & folded curtains read clearly */}
+      <pointLight
+        position={[0, 2.4, 1.8]}
+        intensity={1.7}
+        distance={12}
+        decay={1.6}
+        color="#A5B4FC"
+      />
+
+      {/* Panoramic Deep-Space Galaxy Vista outside the back window */}
+      <GalaxyShader
+        position={[0, 2.1, -8.5]}
+        args={[18, 10]}
+        intensity={1.15}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Parallax 3D Starfield */}
       <points ref={starsRef}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
         </bufferGeometry>
-        <pointsMaterial size={0.055} color="#FFFFFF" transparent opacity={0.85} />
+        <pointsMaterial
+          size={0.045}
+          color="#E2E8F0"
+          transparent
+          opacity={0.85}
+          sizeAttenuation
+        />
       </points>
 
-      {/* Distant ringed planet floating outside the porthole */}
-      <group position={[1.4, 1.85, -4.8]}>
+      {/* Distant Atmospheric Planet visible through the right window bay */}
+      <group position={[2.6, 2.45, -6.4]}>
         <mesh>
-          <sphereGeometry args={[0.42, 28, 28]} />
+          <sphereGeometry args={[0.58, 36, 36]} />
           <meshStandardMaterial
-            color="#A855F7"
-            emissive="#FF4FD8"
-            emissiveIntensity={0.35}
-            roughness={0.35}
+            color="#3B2D6E"
+            emissive="#6D28D9"
+            emissiveIntensity={0.22}
+            roughness={0.65}
           />
         </mesh>
-        <mesh rotation={[Math.PI * 0.38, 0.25, 0.2]}>
-          <torusGeometry args={[0.72, 0.022, 12, 48]} />
-          <meshBasicMaterial color="#00E5FF" />
+        <mesh scale={1.07}>
+          <sphereGeometry args={[0.58, 28, 28]} />
+          <meshBasicMaterial
+            color="#38BDF8"
+            transparent
+            opacity={0.14}
+            side={THREE.BackSide}
+          />
+        </mesh>
+        <mesh rotation={[Math.PI * 0.42, 0.25, 0.12]}>
+          <ringGeometry args={[0.78, 1.08, 48]} />
+          <meshBasicMaterial
+            color="#C084FC"
+            transparent
+            opacity={0.32}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       </group>
     </group>

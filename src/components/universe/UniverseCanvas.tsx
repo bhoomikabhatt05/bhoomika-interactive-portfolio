@@ -5,9 +5,8 @@ import { Canvas } from "@react-three/fiber";
 import { ProjectData } from "@/data/projects";
 import SpaceEnvironment from "./SpaceEnvironment";
 import MainRoom from "./MainRoom";
+import BedroomArea from "./BedroomArea";
 import Workstation from "./Workstation";
-import ProjectObjects from "./ProjectObjects";
-import NavigationConsole from "./NavigationConsole";
 import InteractionManager from "./InteractionManager";
 import LoadingScreen from "./LoadingScreen";
 import { PanelType, UniverseTarget } from "./types";
@@ -50,7 +49,6 @@ class CanvasErrorBoundary extends Component<
 export default function UniverseCanvas({
   projects,
   activeTarget,
-  selectedProjectId,
   reducedMotion,
   isTablet,
   onSelectPanel,
@@ -73,16 +71,19 @@ export default function UniverseCanvas({
     }
   }, [onWebGLUnavailable]);
 
+  const firstProject = projects.find((p) => p.public) ?? projects[0];
+
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#040714]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#070814]">
       {!ready && <LoadingScreen onSwitchToClassic={onSwitchToClassic} />}
 
       <CanvasErrorBoundary onError={onWebGLUnavailable}>
         <Suspense fallback={null}>
           <Canvas
+            shadows="soft"
             dpr={isTablet ? [1, 1.35] : [1, 1.75]}
             camera={{
-              position: isTablet ? [0, 2.05, 5.0] : [0, 1.85, 4.0],
+              position: isTablet ? [-0.25, 2.0, 5.4] : [-0.25, 1.82, 4.3],
               fov: isTablet ? 58 : 52,
               near: 0.1,
               far: 60,
@@ -104,20 +105,13 @@ export default function UniverseCanvas({
               reducedMotion={reducedMotion}
               isTablet={isTablet}
             />
-            <MainRoom />
+            <MainRoom reducedMotion={reducedMotion} />
+            <BedroomArea />
             <Workstation
-              onSelectAbout={() => onSelectPanel("about")}
-              reducedMotion={reducedMotion}
-            />
-            <ProjectObjects
-              projects={projects}
-              selectedProjectId={selectedProjectId}
-              onSelectProject={onSelectProject}
-              reducedMotion={reducedMotion}
-            />
-            <NavigationConsole
               onSelectPanel={onSelectPanel}
-              reducedMotion={reducedMotion}
+              onOpenProjects={() => {
+                if (firstProject) onSelectProject(firstProject);
+              }}
             />
             <InteractionManager
               activeTarget={activeTarget}

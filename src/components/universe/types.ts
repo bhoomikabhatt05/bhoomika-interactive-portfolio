@@ -23,35 +23,35 @@ export interface CameraPreset {
 
 export const CAMERA_PRESETS: Record<UniverseTarget, CameraPreset> = {
   overview: {
-    position: [0, 1.85, 4.0],
-    target: [0, 1.38, -1.6],
+    position: [-0.25, 1.82, 4.3],
+    target: [0.05, 1.55, -1.6],
   },
   about: {
-    position: [1.35, 1.65, 1.65],
-    target: [2.45, 1.15, -0.2],
+    position: [0.65, 1.45, -0.35],
+    target: [2.45, 1.18, -0.55],
   },
   experience: {
-    position: [-1.45, 1.75, 1.65],
-    target: [-2.05, 1.2, -0.35],
+    position: [0.75, 1.95, -0.45],
+    target: [2.45, 1.95, -0.55],
   },
   skills: {
-    position: [1.45, 1.75, 1.65],
-    target: [2.05, 1.2, -0.35],
+    position: [0.75, 1.95, -0.45],
+    target: [2.45, 1.95, -0.55],
   },
   contact: {
-    position: [0.85, 1.75, 1.55],
-    target: [1.05, 1.15, -0.35],
+    position: [-0.25, 1.85, 3.65],
+    target: [0.05, 1.35, -1.6],
   },
   "project:b-easy": {
-    position: [-0.35, 1.9, 1.0],
-    target: [-0.45, 2.05, -2.0],
+    position: [0.85, 1.42, -0.6],
+    target: [2.5, 1.16, -1.15],
   },
   "project:safeher": {
-    position: [0.5, 1.9, 1.0],
-    target: [0.55, 2.15, -2.0],
+    position: [0.85, 1.42, -0.6],
+    target: [2.5, 1.16, -1.15],
   },
   "project:lumacare": {
-    position: [1.35, 1.9, 1.0],
-    target: [1.55, 1.95, -2.0],
+    position: [0.85, 1.42, -0.6],
+    target: [2.5, 1.16, -1.15],
   },
 };
