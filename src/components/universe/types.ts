@@ -22,31 +22,31 @@ export interface CameraPreset {
 
 export const CAMERA_PRESETS: Record<UniverseTarget, CameraPreset> = {
   overview: {
-    position: [0, 2.9, 8.4],
-    target: [0, 1.0, -0.3],
+    position: [0, 2.05, 4.35],
+    target: [0, 1.35, -1.6],
   },
   about: {
-    position: [-1.1, 1.85, 2.3],
-    target: [-2.1, 1.05, -0.4],
+    position: [-0.85, 1.85, 2.15],
+    target: [-1.15, 1.4, -0.5],
   },
   experience: {
-    position: [-1.4, 2.1, 3.6],
-    target: [-2.8, 1.25, 0.85],
+    position: [-1.5, 2.0, 2.5],
+    target: [-2.7, 1.35, -0.6],
   },
   skills: {
-    position: [1.4, 2.1, 3.6],
-    target: [2.8, 1.25, 0.85],
+    position: [1.5, 2.0, 2.5],
+    target: [2.7, 1.35, -0.6],
   },
   contact: {
-    position: [0, 1.85, 4.2],
-    target: [0, 1.0, 1.65],
+    position: [0.85, 1.85, 2.25],
+    target: [1.05, 1.15, -0.35],
   },
   "project:b-easy": {
-    position: [0.3, 2.0, 2.5],
-    target: [1.05, 1.45, -0.85],
+    position: [0.3, 2.05, 1.5],
+    target: [0.6, 2.1, -2.1],
   },
   "project:safeher": {
-    position: [1.6, 2.1, 2.6],
-    target: [2.35, 1.5, -0.35],
+    position: [1.3, 2.0, 1.5],
+    target: [1.75, 1.9, -2.0],
   },
 };

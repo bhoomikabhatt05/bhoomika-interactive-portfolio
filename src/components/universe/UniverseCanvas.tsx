@@ -74,7 +74,7 @@ export default function UniverseCanvas({
   }, [onWebGLUnavailable]);
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#FEF3C7]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#040714]">
       {!ready && <LoadingScreen onSwitchToClassic={onSwitchToClassic} />}
 
       <CanvasErrorBoundary onError={onWebGLUnavailable}>
@@ -82,15 +82,15 @@ export default function UniverseCanvas({
           <Canvas
             dpr={isTablet ? [1, 1.35] : [1, 1.75]}
             camera={{
-              position: isTablet ? [0, 3.0, 10.6] : [0, 2.9, 8.4],
-              fov: isTablet ? 58 : 46,
+              position: isTablet ? [0, 2.25, 5.8] : [0, 2.05, 4.35],
+              fov: isTablet ? 58 : 48,
               near: 0.1,
-              far: 80,
+              far: 60,
             }}
             gl={{
               antialias: true,
               powerPreference: "high-performance",
-              alpha: true,
+              alpha: false,
             }}
             onCreated={({ gl }) => {
               setReady(true);

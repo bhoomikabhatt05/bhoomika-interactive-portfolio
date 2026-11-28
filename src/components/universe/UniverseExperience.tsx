@@ -88,17 +88,17 @@ export default function UniverseExperience({
   const show2DOrbital = isMobile || webglUnavailable;
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#FAF8F5] text-[#11131A]">
+    <div className="relative min-h-dvh w-full bg-[#060914] text-[#F1F5F9]">
       {/* Top HUD Bar */}
       <header className="fixed top-0 left-0 right-0 z-30 px-4 py-3 sm:px-6 sm:py-4 pointer-events-none">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
           <div className="pointer-events-auto flex items-center gap-3 rounded-full hud-glass px-4 py-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#F43F5E]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#11131A]">
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#00E5FF] to-[#FF4FD8]" />
+            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#F1F5F9]">
               {siteConfig.name}
             </span>
-            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E7587]">
-              · Interactive Studio
+            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B]">
+              · Space Observatory
             </span>
           </div>
 
@@ -110,7 +110,7 @@ export default function UniverseExperience({
                   onClick={() => setMotionPaused((p) => !p)}
                   aria-label={motionPaused ? "Resume 3D motion" : "Pause 3D motion"}
                   title={motionPaused ? "Resume motion" : "Pause motion"}
-                  className="hud-glass rounded-full p-2.5 text-[#474D5D] hover:text-[#2563EB] transition-colors cursor-pointer"
+                  className="hud-glass rounded-full p-2.5 text-[#94A3B8] hover:text-[#00E5FF] transition-colors cursor-pointer"
                 >
                   {motionPaused ? <Play size={14} /> : <Pause size={14} />}
                 </button>
@@ -120,7 +120,7 @@ export default function UniverseExperience({
                   onClick={handleResetView}
                   aria-label="Reset camera view"
                   title="Reset view"
-                  className="hud-glass rounded-full p-2.5 text-[#474D5D] hover:text-[#2563EB] transition-colors cursor-pointer"
+                  className="hud-glass rounded-full p-2.5 text-[#94A3B8] hover:text-[#00E5FF] transition-colors cursor-pointer"
                 >
                   <RotateCcw size={14} />
                 </button>
@@ -130,9 +130,9 @@ export default function UniverseExperience({
             <button
               type="button"
               onClick={onSwitchToClassic}
-              className="hud-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#11131A] hover:text-[#2563EB] transition-colors cursor-pointer"
+              className="hud-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F1F5F9] hover:text-[#00E5FF] transition-colors cursor-pointer"
             >
-              <Layers size={13} className="text-[#2563EB]" />
+              <Layers size={13} className="text-[#00E5FF]" />
               <span>Classic View</span>
             </button>
           </div>
@@ -165,21 +165,21 @@ export default function UniverseExperience({
       {/* Subtle interaction hint on desktop */}
       {!show2DOrbital && !activePanel && !selectedProject && (
         <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-20 hidden md:block">
-          <p className="rounded-full border border-[#11131A]/10 bg-white/85 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#474D5D] shadow-sm backdrop-blur-md">
-            Click any 3D station or use the dock below · Drag to orbit
+          <p className="rounded-full border border-[#00E5FF]/20 bg-[#060914]/80 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#94A3B8] backdrop-blur-md">
+            Click any station terminal or use the dock below · Drag to orbit
           </p>
         </div>
       )}
 
-      {/* Bottom Accessible Navigation Dock (hidden on mobile where MobileOrbitalView cards handle navigation) */}
+      {/* Bottom Accessible Navigation Dock */}
       <nav
         aria-label="Universe Navigation"
         className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden md:block max-w-fit"
       >
         <div className="relative">
           {projectsMenuOpen && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl hud-glass p-2 shadow-xl">
-              <p className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587]">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl hud-glass p-2 shadow-2xl">
+              <p className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
                 Select Project
               </p>
               {visibleProjects.map((p) => (
@@ -187,13 +187,13 @@ export default function UniverseExperience({
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectProject(p)}
-                  className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#F1EDE6] cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#111936] cursor-pointer"
                 >
                   <div>
-                    <p className="font-semibold text-[#11131A]">
+                    <p className="font-semibold text-[#F1F5F9]">
                       {p.number} · {p.title}
                     </p>
-                    <p className="text-[11px] text-[#6E7587] truncate max-w-[190px]">
+                    <p className="text-[11px] text-[#64748B] truncate max-w-[190px]">
                       {p.statusLabel}
                     </p>
                   </div>
@@ -213,8 +213,8 @@ export default function UniverseExperience({
               aria-pressed={activePanel === "about"}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "about"
-                  ? "bg-[#2563EB] text-white"
-                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
+                  ? "bg-[#00E5FF] text-[#060914]"
+                  : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#111936]"
               }`}
             >
               <User size={13} />
@@ -227,8 +227,8 @@ export default function UniverseExperience({
               aria-expanded={projectsMenuOpen}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 selectedProject || projectsMenuOpen
-                  ? "bg-[#F43F5E] text-white"
-                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
+                  ? "bg-[#FF4FD8] text-[#060914]"
+                  : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#111936]"
               }`}
             >
               <FolderKanban size={13} />
@@ -241,8 +241,8 @@ export default function UniverseExperience({
               aria-pressed={activePanel === "experience"}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "experience"
-                  ? "bg-[#10B981] text-white"
-                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
+                  ? "bg-[#10B981] text-[#060914]"
+                  : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#111936]"
               }`}
             >
               <Briefcase size={13} />
@@ -255,8 +255,8 @@ export default function UniverseExperience({
               aria-pressed={activePanel === "skills"}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "skills"
-                  ? "bg-[#F59E0B] text-white"
-                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
+                  ? "bg-[#FBBF24] text-[#060914]"
+                  : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#111936]"
               }`}
             >
               <Cpu size={13} />
@@ -269,8 +269,8 @@ export default function UniverseExperience({
               aria-pressed={activePanel === "contact"}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "contact"
-                  ? "bg-[#06B6D4] text-white"
-                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
+                  ? "bg-[#38BDF8] text-[#060914]"
+                  : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#111936]"
               }`}
             >
               <Mail size={13} />

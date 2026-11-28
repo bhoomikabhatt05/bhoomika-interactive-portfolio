@@ -18,11 +18,11 @@ export default function AboutPanel({ open, onClose }: AboutPanelProps) {
       title="From requirements to reliable products."
     >
       <div className="space-y-8">
-        <div className="space-y-4 text-base leading-relaxed text-[#474D5D]">
-          <p className="text-lg sm:text-xl font-medium text-[#11131A]">
+        <div className="space-y-4 text-base leading-relaxed text-[#94A3B8] font-light">
+          <p className="text-lg sm:text-xl font-normal text-[#F1F5F9]">
             I&apos;m a Computer Science Engineering student focused on building
             thoughtful{" "}
-            <span className="text-[#2563EB]">iOS applications</span> and
+            <span className="text-[#00E5FF]">iOS applications</span> and
             reliable software.
           </p>
           <p>
@@ -39,54 +39,54 @@ export default function AboutPanel({ open, onClose }: AboutPanelProps) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#2563EB]/20 bg-[#EFF6FF]/60 p-4">
-            <div className="flex items-center gap-2 text-[#2563EB]">
+          <div className="rounded-xl border border-[#00E5FF]/20 bg-[#111936]/70 p-4">
+            <div className="flex items-center gap-2 text-[#00E5FF]">
               <GraduationCap size={16} />
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Education
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
+            <p className="mt-2.5 text-sm font-medium text-[#F1F5F9]">
               {siteConfig.university}
             </p>
-            <p className="mt-1 text-xs text-[#474D5D]">
+            <p className="mt-1 text-xs text-[#94A3B8]">
               Computer Science Engineering
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#F43F5E]/20 bg-[#FFF1F2]/60 p-4">
-            <div className="flex items-center gap-2 text-[#F43F5E]">
+          <div className="rounded-xl border border-[#FF4FD8]/20 bg-[#111936]/70 p-4">
+            <div className="flex items-center gap-2 text-[#FF4FD8]">
               <Smartphone size={16} />
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Primary Focus
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
+            <p className="mt-2.5 text-sm font-medium text-[#F1F5F9]">
               iOS &amp; SwiftUI
             </p>
-            <p className="mt-1 text-xs text-[#474D5D]">
+            <p className="mt-1 text-xs text-[#94A3B8]">
               Offline-first &amp; native product engineering
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#10B981]/20 bg-[#ECFDF5]/60 p-4">
+          <div className="rounded-xl border border-[#10B981]/20 bg-[#111936]/70 p-4">
             <div className="flex items-center gap-2 text-[#10B981]">
               <Layers size={16} />
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Design Philosophy
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
+            <p className="mt-2.5 text-sm font-medium text-[#F1F5F9]">
               Clarity &amp; Accessibility
             </p>
-            <p className="mt-1 text-xs text-[#474D5D]">
+            <p className="mt-1 text-xs text-[#94A3B8]">
               Calm hierarchy and purposeful interactions
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#11131A]/10 pt-6">
-          <p className="font-mono text-xs text-[#6E7587]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#00E5FF]/15 pt-6">
+          <p className="font-mono text-xs text-[#64748B]">
             Based in {siteConfig.location}
           </p>
           <a

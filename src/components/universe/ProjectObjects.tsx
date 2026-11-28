@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -14,11 +14,11 @@ interface ProjectObjectsProps {
 }
 
 const PROJECT_POSITIONS: Record<string, [number, number, number]> = {
-  "b-easy": [1.05, 1.45, -0.85],
-  safeher: [2.35, 1.5, -0.35],
+  "b-easy": [0.6, 2.1, -2.1],
+  safeher: [1.75, 1.9, -2.0],
 };
 
-function ProjectPlanet({
+function ProjectArtifact({
   project,
   position,
   isSelected,
@@ -34,110 +34,142 @@ function ProjectPlanet({
   index: number;
 }) {
   const [hovered, setHovered] = useState(false);
-  const planetRef = useRef<THREE.Group>(null);
-  const satRef = useRef<THREE.Group>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const wireRef = useRef<THREE.Mesh>(null);
+
+  const holoTexture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 340;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "rgba(6, 15, 34, 0.88)";
+    ctx.fillRect(0, 0, 256, 340);
+
+    const accent = project.accentColor || "#00E5FF";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 240, 324);
+
+    ctx.fillStyle = accent;
+    ctx.font = "bold 18px monospace";
+    ctx.fillText(`PROJECT ${project.number}`, 26, 50);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(project.title, 26, 92);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "14px monospace";
+    project.technologies.slice(0, 3).forEach((t, i) => {
+      ctx.fillText(`• ${t}`, 26, 145 + i * 28);
+    });
+
+    // Circuit bar graphic
+    ctx.fillStyle = accent;
+    ctx.fillRect(26, 255, 140, 8);
+    ctx.fillRect(26, 275, 195, 8);
+    ctx.fillRect(26, 295, 95, 8);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, [project]);
 
   useEffect(() => {
     return () => {
+      holoTexture?.dispose();
       document.body.style.cursor = "auto";
     };
-  }, []);
+  }, [holoTexture]);
 
   useFrame(({ clock }) => {
     if (reducedMotion) return;
     const t = clock.getElapsedTime();
-    if (planetRef.current) {
-      planetRef.current.position.y =
-        position[1] + Math.sin(t * 1.2 + index * 1.6) * 0.08;
-      planetRef.current.rotation.y = t * 0.28 + index;
+    if (groupRef.current) {
+      groupRef.current.position.y =
+        position[1] + Math.sin(t * 1.3 + index * 1.7) * 0.08;
+      groupRef.current.rotation.y = Math.sin(t * 0.6 + index) * 0.25;
     }
-    if (satRef.current) {
-      satRef.current.rotation.y = -t * 0.9;
+    if (wireRef.current) {
+      wireRef.current.rotation.y = t * 0.5;
+      wireRef.current.rotation.x = t * 0.3;
     }
   });
 
   const active = hovered || isSelected;
-  const accent = project.accentColor || "#2563EB";
+  const accent = project.accentColor || "#00E5FF";
 
   return (
-    <group position={[position[0], 0, position[2]]}>
-      {/* Orbital projector pad */}
-      <mesh position={[0, 0.05, 0]}>
-        <cylinderGeometry args={[0.34, 0.42, 0.1, 28]} />
-        <meshStandardMaterial color="#E2E8F0" metalness={0.5} roughness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.22, 0.29, 32]} />
-        <meshBasicMaterial color={accent} transparent opacity={active ? 1 : 0.75} />
-      </mesh>
-
-      {/* Planet + Orbiting Satellite */}
-      <group
-        ref={planetRef}
-        position={[0, position[1], 0]}
-        scale={active ? 1.12 : 1}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHovered(false);
-          document.body.style.cursor = "auto";
-        }}
-      >
-        {/* Planet sphere */}
-        <mesh>
-          <sphereGeometry args={[0.36, 32, 32]} />
-          <meshStandardMaterial
-            color={accent}
-            emissive={accent}
-            emissiveIntensity={active ? 0.35 : 0.15}
-            roughness={0.28}
-            metalness={0.15}
-          />
-        </mesh>
-
-        {/* Planetary ring */}
-        <mesh rotation={[Math.PI * 0.4, 0.2, 0]}>
-          <torusGeometry args={[0.56, 0.025, 14, 56]} />
-          <meshStandardMaterial
-            color={project.id === "b-easy" ? "#06B6D4" : "#F59E0B"}
-            emissive={project.id === "b-easy" ? "#06B6D4" : "#F59E0B"}
-            emissiveIntensity={0.35}
-          />
-        </mesh>
-
-        {/* Orbiting mini satellite (iOS phone for B-Easy, shield crystal for SafeHer) */}
-        <group ref={satRef}>
-          <mesh position={[0.64, 0.12, 0]}>
-            {project.id === "b-easy" ? (
-              <boxGeometry args={[0.12, 0.22, 0.03]} />
+    <group
+      ref={groupRef}
+      position={position}
+      scale={active ? 1.12 : 1}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+    >
+      {project.id === "b-easy" ? (
+        <group>
+          {/* Floating Holographic UI Card */}
+          <mesh>
+            <planeGeometry args={[0.56, 0.74]} />
+            {holoTexture ? (
+              <meshBasicMaterial map={holoTexture} side={THREE.DoubleSide} />
             ) : (
-              <octahedronGeometry args={[0.12, 0]} />
+              <meshBasicMaterial color={accent} />
             )}
-            <meshStandardMaterial color="#FFFFFF" roughness={0.2} metalness={0.3} />
+          </mesh>
+          <mesh ref={wireRef} position={[0, 0, -0.08]}>
+            <octahedronGeometry args={[0.42, 0]} />
+            <meshBasicMaterial color="#00E5FF" wireframe transparent opacity={0.45} />
           </mesh>
         </group>
+      ) : (
+        <group>
+          {/* Wireframe-Caged Neon Crystal */}
+          <mesh>
+            <octahedronGeometry args={[0.32, 0]} />
+            <meshStandardMaterial
+              color="#FF4FD8"
+              emissive="#FF4FD8"
+              emissiveIntensity={active ? 0.85 : 0.45}
+              roughness={0.2}
+              metalness={0.5}
+            />
+          </mesh>
+          <mesh ref={wireRef}>
+            <icosahedronGeometry args={[0.46, 0]} />
+            <meshBasicMaterial color="#00E5FF" wireframe transparent opacity={0.65} />
+          </mesh>
+        </group>
+      )}
 
-        <Html position={[0, 0.7, 0]} center distanceFactor={7}>
-          <div
-            className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] shadow-md transition-all duration-200 ${
-              active
-                ? "border-transparent text-white"
-                : "border-[#11131A]/15 bg-white/95 text-[#11131A]"
-            }`}
-            style={active ? { backgroundColor: accent } : undefined}
-          >
-            {project.number} · {project.title}
-          </div>
-        </Html>
-      </group>
+      <Html position={[0, 0.62, 0]} center distanceFactor={6}>
+        <div
+          className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] transition-all duration-200 ${
+            active
+              ? "border-transparent text-[#060914] shadow-[0_0_24px_rgba(0,229,255,0.6)]"
+              : "border-[#00E5FF]/40 bg-[#060914]/90 text-[#F1F5F9]"
+          }`}
+          style={active ? { backgroundColor: accent } : undefined}
+        >
+          {project.number} · {project.title}
+        </div>
+      </Html>
     </group>
   );
 }
@@ -152,9 +184,9 @@ export default function ProjectObjects({
   return (
     <group>
       {visibleProjects.map((project, index) => {
-        const pos = PROJECT_POSITIONS[project.id] ?? [1.1 + index * 1.1, 1.45, -0.6];
+        const pos = PROJECT_POSITIONS[project.id] ?? [0.8 + index * 1.1, 2.0, -2.0];
         return (
-          <ProjectPlanet
+          <ProjectArtifact
             key={project.id}
             project={project}
             position={pos}

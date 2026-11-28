@@ -115,15 +115,15 @@ function ProjectDetailInner({ project }: { project: ProjectData }) {
                   animate="visible"
                   className="lg:col-span-6 lg:order-2"
                 >
-                  <div className="card p-7 sm:p-8 border-[#2563EB]/20 bg-gradient-to-br from-[#EFF6FF] via-white to-[#FFF1F2]">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
+                  <div className="card p-7 sm:p-8 border-[#00E5FF]/25 bg-gradient-to-br from-[#0D152E] via-[#090F22] to-[#1A1030]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#00E5FF]">
                       Core Product Capabilities
                     </p>
                     <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                       {cs.features.map((feat) => (
                         <li
                           key={feat}
-                          className="rounded-xl border border-[#11131A]/8 bg-white px-3.5 py-2.5 text-xs font-medium text-[#11131A] shadow-xs flex items-center gap-2"
+                          className="rounded-xl border border-[#00E5FF]/15 bg-[#060914]/80 px-3.5 py-2.5 text-xs font-medium text-[#F1F5F9] flex items-center gap-2"
                         >
                           <span
                             className="h-2 w-2 rounded-full shrink-0"

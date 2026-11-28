@@ -93,7 +93,7 @@ export const projects: ProjectData[] = [
     kind: "flagship",
     public: true,
     featured: true,
-    accentColor: "#2563EB",
+    accentColor: "#00E5FF",
     story: [
       {
         title: "Speed over complex forms",
@@ -211,7 +211,7 @@ export const projects: ProjectData[] = [
     kind: "showcase",
     public: true,
     featured: true,
-    accentColor: "#F43F5E",
+    accentColor: "#FF4FD8",
     logo: "/assets/projects/safeher/safeher-logo.png",
     logoAlt: "SafeHer app logo",
     logoShape: "rounded",

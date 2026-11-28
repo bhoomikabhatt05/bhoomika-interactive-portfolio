@@ -27,9 +27,9 @@ export default function ProjectPreviewModal({
           <div className="flex flex-wrap items-center gap-3">
             <span className="chip">
               {project.statusType === "recognition" ? (
-                <Award size={12} className="text-[#F43F5E]" />
+                <Award size={12} className="text-[#FF4FD8]" />
               ) : project.statusType === "private" ? (
-                <Lock size={12} className="text-[#2563EB]" />
+                <Lock size={12} className="text-[#00E5FF]" />
               ) : (
                 <Sparkles size={12} className="text-[#10B981]" />
               )}
@@ -39,7 +39,7 @@ export default function ProjectPreviewModal({
 
           <div className="flex items-start gap-4">
             <span
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-md"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#060914] shadow-lg"
               style={{ backgroundColor: project.accentColor }}
             >
               {project.id === "safeher" ? (
@@ -49,33 +49,33 @@ export default function ProjectPreviewModal({
               )}
             </span>
             <div>
-              <p className="text-base font-semibold text-[#11131A]">
+              <p className="text-base font-medium text-[#F1F5F9]">
                 {project.subtitle}
               </p>
-              <p className="mt-2 text-sm text-[#474D5D] leading-relaxed">
+              <p className="mt-2 text-sm text-[#94A3B8] font-light leading-relaxed">
                 {project.summary}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#11131A]/10 bg-[#FAF8F5] p-4">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587]">
+          <div className="rounded-xl border border-[#00E5FF]/15 bg-[#111936]/60 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B]">
               Role
             </p>
-            <p className="mt-1 text-sm font-medium text-[#11131A]">
+            <p className="mt-1 text-sm text-[#F1F5F9]">
               {project.caseStudy.role}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587] mb-2.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B] mb-2.5">
               Key Features
             </p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {project.caseStudy.features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-start gap-2 text-xs sm:text-sm text-[#474D5D]"
+                  className="flex items-start gap-2 text-xs sm:text-sm text-[#94A3B8]"
                 >
                   <span
                     className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
@@ -89,7 +89,7 @@ export default function ProjectPreviewModal({
           </div>
 
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587] mb-2.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B] mb-2.5">
               Verified Technologies
             </p>
             <div className="flex flex-wrap gap-2">
@@ -101,13 +101,13 @@ export default function ProjectPreviewModal({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#11131A]/10 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#00E5FF]/15 pt-5">
             <button
               type="button"
               onClick={onClose}
               className="btn-ghost text-xs cursor-pointer"
             >
-              Return to Studio
+              Return to Station
             </button>
 
             <Link

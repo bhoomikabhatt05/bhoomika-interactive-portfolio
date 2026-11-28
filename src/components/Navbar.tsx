@@ -118,17 +118,17 @@ export default function Navbar({ onSwitchToUniverse }: NavbarProps) {
             <button
               type="button"
               onClick={onSwitchToUniverse}
-              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-[#11131A]/15 bg-white px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#11131A] shadow-sm hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer"
+              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/35 bg-[#0B1022]/85 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F1F5F9] hover:border-[#FF4FD8]/70 transition-colors cursor-pointer"
             >
-              <Sparkles size={12} className="text-[#F43F5E]" />
+              <Sparkles size={12} className="text-[#00E5FF]" />
               <span>3D Universe</span>
             </button>
           ) : (
             <Link
               href="/?view=universe"
-              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-[#11131A]/15 bg-white px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#11131A] shadow-sm hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+              className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/35 bg-[#0B1022]/85 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F1F5F9] hover:border-[#FF4FD8]/70 transition-colors"
             >
-              <Sparkles size={12} className="text-[#F43F5E]" />
+              <Sparkles size={12} className="text-[#00E5FF]" />
               <span>3D Universe</span>
             </Link>
           )}

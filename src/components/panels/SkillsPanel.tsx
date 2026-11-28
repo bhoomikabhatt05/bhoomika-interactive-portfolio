@@ -8,7 +8,7 @@ interface SkillsPanelProps {
   onClose: () => void;
 }
 
-const ACCENTS = ["#2563EB", "#F43F5E", "#10B981", "#F59E0B", "#06B6D4"];
+const ACCENTS = ["#00E5FF", "#FF4FD8", "#10B981", "#FBBF24", "#38BDF8"];
 
 export default function SkillsPanel({ open, onClose }: SkillsPanelProps) {
   return (
@@ -19,7 +19,7 @@ export default function SkillsPanel({ open, onClose }: SkillsPanelProps) {
       title="A deliberate technical foundation."
       maxWidthClass="max-w-4xl"
     >
-      <p className="text-sm sm:text-base text-[#474D5D] mb-6">
+      <p className="text-sm sm:text-base text-[#94A3B8] font-light mb-6">
         Verified technologies and disciplines across my iOS development,
         software engineering coursework, and Apple &amp; Infosys program
         experience.
@@ -31,7 +31,7 @@ export default function SkillsPanel({ open, onClose }: SkillsPanelProps) {
           return (
             <div
               key={group.title}
-              className="rounded-xl border border-[#11131A]/10 bg-[#FAF8F5] p-5"
+              className="rounded-xl border border-[#00E5FF]/15 bg-[#111936]/60 p-5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="index-label" style={{ color }}>
@@ -42,15 +42,15 @@ export default function SkillsPanel({ open, onClose }: SkillsPanelProps) {
                   style={{ backgroundColor: color }}
                 />
               </div>
-              <h2 className="mt-2 text-base font-semibold text-[#11131A]">
+              <h2 className="mt-2 text-base font-semibold text-[#F1F5F9]">
                 {group.title}
               </h2>
-              <p className="mt-1 text-xs text-[#474D5D]">
+              <p className="mt-1 text-xs text-[#94A3B8] font-light">
                 {group.description}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {group.skills.map((skill) => (
-                  <span key={skill} className="chip chip-sm bg-white">
+                  <span key={skill} className="chip chip-sm">
                     {skill}
                   </span>
                 ))}

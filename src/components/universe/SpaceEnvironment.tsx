@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -13,119 +13,154 @@ export default function SpaceEnvironment({
   reducedMotion,
   isTablet,
 }: SpaceEnvironmentProps) {
-  const motesRef = useRef<THREE.Points>(null);
-  const sunRef = useRef<THREE.Group>(null);
+  const starsRef = useRef<THREE.Points>(null);
+  const galaxyRef = useRef<THREE.Mesh>(null);
 
-  const moteCount = isTablet ? 240 : 480;
+  // Procedural swirling Milky Way / Galaxy Nebula texture visible through the porthole
+  const galaxyTexture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
 
-  const { positions, colors } = useMemo(() => {
-    const pos = new Float32Array(moteCount * 3);
-    const col = new Float32Array(moteCount * 3);
-    const palette = [
-      new THREE.Color("#2563EB"),
-      new THREE.Color("#F43F5E"),
-      new THREE.Color("#10B981"),
-      new THREE.Color("#F59E0B"),
-      new THREE.Color("#06B6D4"),
-      new THREE.Color("#FFFFFF"),
-    ];
+    ctx.fillStyle = "#040714";
+    ctx.fillRect(0, 0, 1024, 1024);
 
-    for (let i = 0; i < moteCount; i++) {
+    // Outer deep cyan-indigo nebula wash
+    const bgGrad = ctx.createRadialGradient(512, 512, 40, 512, 512, 500);
+    bgGrad.addColorStop(0, "rgba(255, 230, 170, 0.95)");
+    bgGrad.addColorStop(0.14, "rgba(255, 79, 216, 0.78)");
+    bgGrad.addColorStop(0.35, "rgba(0, 229, 255, 0.45)");
+    bgGrad.addColorStop(0.65, "rgba(30, 27, 75, 0.55)");
+    bgGrad.addColorStop(1, "rgba(4, 7, 20, 1)");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    // Spiral galaxy arms
+    ctx.save();
+    ctx.translate(512, 512);
+    for (let arm = 0; arm < 3; arm++) {
+      ctx.rotate((Math.PI * 2) / 3);
+      for (let i = 0; i < 160; i++) {
+        const angle = i * 0.045;
+        const dist = 18 + i * 2.7;
+        const x = Math.cos(angle) * dist;
+        const y = Math.sin(angle) * dist * 0.78;
+        const radius = 14 + (i % 7) * 5;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        if (i % 2 === 0) {
+          g.addColorStop(0, "rgba(0, 229, 255, 0.16)");
+        } else {
+          g.addColorStop(0, "rgba(255, 79, 216, 0.14)");
+        }
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // Crisp stars
+    for (let i = 0; i < 650; i++) {
+      const s1 = Math.sin(i * 19.31) * 43758.5453;
+      const s2 = Math.sin(i * 73.17) * 43758.5453;
+      const rx = s1 - Math.floor(s1);
+      const ry = s2 - Math.floor(s2);
+      const r = (i % 5 === 0 ? 2.1 : 1.0);
+      ctx.fillStyle = i % 7 === 0 ? "#00E5FF" : i % 11 === 0 ? "#FF4FD8" : "#FFFFFF";
+      ctx.globalAlpha = 0.4 + (i % 6) * 0.1;
+      ctx.beginPath();
+      ctx.arc(rx * 1024, ry * 1024, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      galaxyTexture?.dispose();
+    };
+  }, [galaxyTexture]);
+
+  const starCount = isTablet ? 260 : 520;
+  const starPositions = useMemo(() => {
+    const pos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
       const s1 = Math.sin(i * 12.9898) * 43758.5453;
       const s2 = Math.sin(i * 78.233) * 43758.5453;
       const s3 = Math.sin(i * 39.425) * 43758.5453;
-      const rx = s1 - Math.floor(s1);
-      const ry = s2 - Math.floor(s2);
-      const rz = s3 - Math.floor(s3);
-
-      const radius = 9 + rx * 18;
-      const theta = ry * Math.PI * 2;
-      const phi = Math.acos(2 * rz - 1);
-
-      pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      pos[i * 3 + 2] = radius * Math.cos(phi);
-
-      const c = palette[i % palette.length];
-      col[i * 3] = c.r;
-      col[i * 3 + 1] = c.g;
-      col[i * 3 + 2] = c.b;
+      pos[i * 3] = ((s1 - Math.floor(s1)) - 0.5) * 22;
+      pos[i * 3 + 1] = ((s2 - Math.floor(s2)) - 0.2) * 14;
+      pos[i * 3 + 2] = -4.5 - (s3 - Math.floor(s3)) * 12;
     }
-    return { positions: pos, colors: col };
-  }, [moteCount]);
+    return pos;
+  }, [starCount]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     if (reducedMotion) return;
-    if (motesRef.current) {
-      motesRef.current.rotation.y += delta * 0.015;
+    if (galaxyRef.current) {
+      galaxyRef.current.rotation.z += delta * 0.025;
     }
-    if (sunRef.current) {
-      sunRef.current.rotation.y += delta * 0.12;
-      sunRef.current.position.y = 3.2 + Math.sin(clock.getElapsedTime() * 0.7) * 0.12;
+    if (starsRef.current) {
+      starsRef.current.rotation.z -= delta * 0.008;
     }
   });
 
   return (
     <group>
-      <fog attach="fog" args={["#E0F2FE", 16, 42]} />
+      <color attach="background" args={["#040714"]} />
+      <fog attach="fog" args={["#050816", 9, 26]} />
 
-      {/* Bright playful studio + solar lighting */}
-      <hemisphereLight args={["#FFFFFF", "#CBD5E1", 1.25]} />
-      <directionalLight position={[6, 10, 7]} intensity={1.55} color="#FFFBEB" />
-      <directionalLight position={[-6, 5, -3]} intensity={0.75} color="#BAE6FD" />
-      <pointLight position={[0, 3.2, -3]} intensity={1.8} distance={16} color="#F59E0B" />
+      {/* Cinematic cyan + magenta + warm console lighting */}
+      <hemisphereLight args={["#38BDF8", "#1E1B4B", 0.75]} />
+      <directionalLight position={[2, 6, 5]} intensity={1.15} color="#E0F2FE" />
+      <pointLight position={[-3.2, 2.6, 1.2]} intensity={3.2} distance={12} color="#00E5FF" />
+      <pointLight position={[3.2, 2.6, 1.2]} intensity={3.0} distance={12} color="#FF4FD8" />
+      <pointLight position={[0, 2.2, -3.2]} intensity={3.5} distance={14} color="#A855F7" />
+      <pointLight position={[0, 1.5, 1.5]} intensity={1.8} distance={8} color="#38BDF8" />
 
-      {/* Colorful floating solar motes */}
-      <points ref={motesRef}>
+      {/* Swirling Galaxy Backdrop behind the Porthole */}
+      <mesh ref={galaxyRef} position={[0, 2.0, -7.8]}>
+        <planeGeometry args={[18, 18]} />
+        {galaxyTexture ? (
+          <meshBasicMaterial map={galaxyTexture} />
+        ) : (
+          <meshBasicMaterial color="#0D1326" />
+        )}
+      </mesh>
+
+      {/* Deep space stars */}
+      <points ref={starsRef}>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+          <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
         </bufferGeometry>
-        <pointsMaterial
-          size={0.12}
-          vertexColors
-          transparent
-          opacity={0.85}
-          sizeAttenuation
-        />
+        <pointsMaterial size={0.055} color="#FFFFFF" transparent opacity={0.85} />
       </points>
 
-      {/* Central Glowing Solar Core in the sky behind the Robo-Island */}
-      <group ref={sunRef} position={[0, 3.2, -5.2]}>
+      {/* Distant ringed planet floating outside the porthole */}
+      <group position={[1.4, 1.85, -4.8]}>
         <mesh>
-          <sphereGeometry args={[1.45, 36, 36]} />
+          <sphereGeometry args={[0.42, 28, 28]} />
           <meshStandardMaterial
-            color="#F59E0B"
-            emissive="#F97316"
-            emissiveIntensity={0.65}
-            roughness={0.25}
+            color="#A855F7"
+            emissive="#FF4FD8"
+            emissiveIntensity={0.35}
+            roughness={0.35}
           />
         </mesh>
-        {/* Inner solar halo */}
-        <mesh scale={1.16}>
-          <sphereGeometry args={[1.45, 32, 32]} />
-          <meshBasicMaterial color="#FDE68A" transparent opacity={0.28} />
-        </mesh>
-        {/* Tilted orbital rings around the Sun */}
-        <mesh rotation={[Math.PI * 0.42, 0.2, 0]}>
-          <torusGeometry args={[2.35, 0.04, 14, 72]} />
-          <meshStandardMaterial color="#F43F5E" emissive="#F43F5E" emissiveIntensity={0.35} />
-        </mesh>
-        <mesh rotation={[-Math.PI * 0.35, -0.25, 0.2]}>
-          <torusGeometry args={[2.85, 0.03, 14, 72]} />
-          <meshStandardMaterial color="#06B6D4" emissive="#06B6D4" emissiveIntensity={0.35} />
+        <mesh rotation={[Math.PI * 0.38, 0.25, 0.2]}>
+          <torusGeometry args={[0.72, 0.022, 12, 48]} />
+          <meshBasicMaterial color="#00E5FF" />
         </mesh>
       </group>
-
-      {/* Distant playful pastel planets */}
-      <mesh position={[-6.8, 4.2, -9.5]}>
-        <sphereGeometry args={[0.7, 24, 24]} />
-        <meshStandardMaterial color="#10B981" roughness={0.3} />
-      </mesh>
-      <mesh position={[7.2, 3.8, -10.5]}>
-        <sphereGeometry args={[0.9, 24, 24]} />
-        <meshStandardMaterial color="#8B5CF6" roughness={0.3} />
-      </mesh>
     </group>
   );
 }

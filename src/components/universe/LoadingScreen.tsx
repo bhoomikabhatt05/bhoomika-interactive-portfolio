@@ -9,19 +9,19 @@ export default function LoadingScreen({ onSwitchToClassic }: LoadingScreenProps)
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#FAF8F5] px-6 text-center"
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060914] px-6 text-center"
     >
       <div className="relative mb-8 flex h-20 w-20 items-center justify-center">
-        <span className="absolute inset-0 rounded-full border-2 border-[#2563EB]/20" />
-        <span className="absolute inset-2 rounded-full border-2 border-t-[#2563EB] border-r-[#F43F5E] border-b-[#10B981] border-l-transparent motion-safe:animate-spin" />
-        <span className="h-3 w-3 rounded-full bg-[#2563EB]" />
+        <span className="absolute inset-0 rounded-full border-2 border-[#00E5FF]/20" />
+        <span className="absolute inset-2 rounded-full border-2 border-t-[#00E5FF] border-r-[#FF4FD8] border-b-[#10B981] border-l-transparent motion-safe:animate-spin" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#00E5FF] shadow-[0_0_16px_#00E5FF]" />
       </div>
 
-      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#2563EB]">
-        Preparing Interactive Studio
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#00E5FF]">
+        Initializing Space Station
       </p>
-      <p className="mt-3 max-w-sm text-sm text-[#474D5D]">
-        Loading the 3D workspace and interactive project artifacts.
+      <p className="mt-3 max-w-sm text-sm text-[#94A3B8]">
+        Loading the 3D observatory terminal and interactive project artifacts.
       </p>
 
       <button
