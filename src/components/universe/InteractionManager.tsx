@@ -39,20 +39,27 @@ export default function InteractionManager({
     }
   }, [activeTarget, camera, reducedMotion]);
 
-  useFrame((_, delta) => {
-    if (!isAnimating.current || !controlsRef.current) return;
+  useFrame((state, delta) => {
+    if (isAnimating.current && controlsRef.current) {
+      const alpha = Math.min(1, delta * 3.5);
+      state.camera.position.lerp(desiredPos.current, alpha);
+      controlsRef.current.target.lerp(desiredTarget.current, alpha);
+      controlsRef.current.update();
 
-    const alpha = Math.min(1, delta * 3.5);
-    camera.position.lerp(desiredPos.current, alpha);
-    controlsRef.current.target.lerp(desiredTarget.current, alpha);
-    controlsRef.current.update();
-
-    if (
-      camera.position.distanceTo(desiredPos.current) < 0.03 &&
-      controlsRef.current.target.distanceTo(desiredTarget.current) < 0.03
-    ) {
-      isAnimating.current = false;
+      if (
+        state.camera.position.distanceTo(desiredPos.current) < 0.03 &&
+        controlsRef.current.target.distanceTo(desiredTarget.current) < 0.03
+      ) {
+        isAnimating.current = false;
+      }
     }
+
+    // Strict inside-room camera bounds: never clip through walls, floor, or ceiling
+    state.camera.position.set(
+      THREE.MathUtils.clamp(state.camera.position.x, -3.85, 3.85),
+      THREE.MathUtils.clamp(state.camera.position.y, 0.7, 3.6),
+      THREE.MathUtils.clamp(state.camera.position.z, -3.1, 3.55)
+    );
   });
 
   return (
@@ -61,14 +68,13 @@ export default function InteractionManager({
       enablePan={false}
       enableDamping={!reducedMotion}
       dampingFactor={0.07}
-      minDistance={2.2}
-      maxDistance={10.5}
-      minPolarAngle={Math.PI * 0.22}
-      maxPolarAngle={Math.PI * 0.48}
-      minAzimuthAngle={-Math.PI * 0.42}
-      maxAzimuthAngle={Math.PI * 0.42}
+      minDistance={1.5}
+      maxDistance={5.4}
+      minPolarAngle={Math.PI * 0.28}
+      maxPolarAngle={Math.PI * 0.52}
+      minAzimuthAngle={-Math.PI * 0.34}
+      maxAzimuthAngle={Math.PI * 0.34}
       onStart={() => {
-        // Stop auto-glide immediately if the user grabs the camera
         isAnimating.current = false;
       }}
     />

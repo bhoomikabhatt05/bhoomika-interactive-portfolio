@@ -9,8 +9,28 @@ interface MainRoomProps {
   reducedMotion: boolean;
 }
 
+function createFoldedCurtainGeometry(width: number, height: number): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(width, height, 36, 24);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const normY = (y + height / 2) / height;
+    // Soft tie-back waist gather around lower third
+    const gather = 1 - 0.14 * Math.exp(-Math.pow((normY - 0.35) * 4.5, 2));
+    pos.setX(i, x * gather);
+    // Natural vertical drapery folds
+    const z =
+      Math.sin((x / width) * Math.PI * 7) * 0.055 +
+      Math.sin((x / width) * Math.PI * 3.5 + normY * 2.2) * 0.025;
+    pos.setZ(i, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export default function MainRoom({ reducedMotion }: MainRoomProps) {
-  // Subtle procedural architectural tile grid bump/color map for the floor
+  // Architectural tile grid texture for floor
   const tileTexture = useMemo(() => {
     if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
@@ -19,9 +39,9 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    ctx.fillStyle = "#141628";
+    ctx.fillStyle = "#16182D";
     ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = "rgba(180, 170, 220, 0.08)";
+    ctx.strokeStyle = "rgba(180, 175, 230, 0.08)";
     ctx.lineWidth = 2;
     for (let i = 0; i <= 512; i += 128) {
       ctx.beginPath();
@@ -41,77 +61,122 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
     return tex;
   }, []);
 
+  // Continuous Back Wall with true rectangular panoramic window cutout
+  const backWallGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-4.6, 0);
+    shape.lineTo(4.6, 0);
+    shape.lineTo(4.6, 4.1);
+    shape.lineTo(-4.6, 4.1);
+    shape.closePath();
+
+    const hole = new THREE.Path();
+    hole.moveTo(-2.75, 1.0);
+    hole.lineTo(2.75, 1.0);
+    hole.lineTo(2.75, 3.35);
+    hole.lineTo(-2.75, 3.35);
+    hole.closePath();
+    shape.holes.push(hole);
+
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: 0.28,
+      bevelEnabled: false,
+    });
+  }, []);
+
+  // Continuous Ceiling with true circular recessed skylight cutout
+  const ceilingGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-4.6, -4.1);
+    shape.lineTo(4.6, -4.1);
+    shape.lineTo(4.6, 4.1);
+    shape.lineTo(-4.6, 4.1);
+    shape.closePath();
+
+    const hole = new THREE.Path();
+    hole.absarc(0, -0.35, 2.15, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: 0.16,
+      bevelEnabled: false,
+    });
+  }, []);
+
+  const curtainGeo = useMemo(() => createFoldedCurtainGeometry(0.95, 2.6), []);
+
   useEffect(() => {
     return () => {
       tileTexture?.dispose();
+      backWallGeo.dispose();
+      ceilingGeo.dispose();
+      curtainGeo.dispose();
     };
-  }, [tileTexture]);
+  }, [tileTexture, backWallGeo, ceilingGeo, curtainGeo]);
 
   return (
     <group>
       {/* ==================== FLOOR ==================== */}
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10.5, 9.5]} />
+        <planeGeometry args={[9.2, 8.2]} />
         <MeshReflectorMaterial
           blur={[320, 100]}
           resolution={512}
           mixBlur={0.9}
           mixStrength={1.15}
-          roughness={0.36}
+          roughness={0.34}
           depthScale={0.8}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.4}
-          color="#17192E"
+          color="#181B32"
           metalness={0.45}
           mirror={0.38}
           map={tileTexture ?? undefined}
         />
       </mesh>
 
-      {/* ==================== BACK WALL & PANORAMIC OBSERVATION WINDOW ==================== */}
-      <group position={[0, 2.05, -3.9]}>
-        {/* Left & Right wall pillars framing the panoramic window */}
-        <mesh position={[-3.85, 0, 0]} receiveShadow>
-          <boxGeometry args={[2.1, 4.2, 0.32]} />
-          <meshStandardMaterial color="#1A1B30" roughness={0.62} metalness={0.18} />
-        </mesh>
-        <mesh position={[3.85, 0, 0]} receiveShadow>
-          <boxGeometry args={[2.1, 4.2, 0.32]} />
-          <meshStandardMaterial color="#1A1B30" roughness={0.62} metalness={0.18} />
-        </mesh>
+      {/* ==================== CONTINUOUS BACK WALL & PANORAMIC WINDOW ==================== */}
+      <mesh position={[0, 0, -4.14]} geometry={backWallGeo} receiveShadow>
+        <meshStandardMaterial color="#2A2D4C" roughness={0.58} metalness={0.12} />
+      </mesh>
 
-        {/* Top header & bottom sill around the panoramic window */}
-        <mesh position={[0, 1.72, 0]} receiveShadow>
-          <boxGeometry args={[5.8, 0.76, 0.32]} />
-          <meshStandardMaterial color="#1A1B30" roughness={0.62} metalness={0.18} />
-        </mesh>
-        <mesh position={[0, -1.58, 0]} receiveShadow>
-          <boxGeometry args={[5.8, 0.96, 0.36]} />
-          <meshStandardMaterial color="#1E2038" roughness={0.55} metalness={0.22} />
-        </mesh>
+      {/* Architectural wall sconces flanking the panoramic curtains */}
+      {[-3.65, 3.65].map((x) => (
+        <group key={x} position={[x, 2.3, -3.82]}>
+          <mesh>
+            <boxGeometry args={[0.12, 0.34, 0.06]} />
+            <meshStandardMaterial color="#3B3F66" metalness={0.5} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.14, 0.03]}>
+            <boxGeometry args={[0.08, 0.04, 0.02]} />
+            <meshBasicMaterial color="#E9D5FF" />
+          </mesh>
+          <pointLight position={[0, 0.2, 0.35]} intensity={1.4} distance={4.5} decay={2} color="#C084FC" />
+        </group>
+      ))}
 
+      <group position={[0, 0, -3.9]}>
         {/* Architectural Window Sill Ledge */}
-        <RoundedBox args={[5.7, 0.08, 0.48]} radius={0.02} position={[0, -1.08, 0.06]} receiveShadow>
-          <meshStandardMaterial color="#272A46" roughness={0.4} metalness={0.35} />
+        <RoundedBox args={[5.68, 0.08, 0.42]} radius={0.02} position={[0, 0.98, 0.05]} receiveShadow>
+          <meshStandardMaterial color="#272A47" roughness={0.4} metalness={0.35} />
         </RoundedBox>
-
         {/* Subtle blue indirect cove light along window sill */}
-        <mesh position={[0, -1.03, 0.25]}>
-          <boxGeometry args={[5.4, 0.015, 0.015]} />
+        <mesh position={[0, 1.03, 0.22]}>
+          <boxGeometry args={[5.45, 0.015, 0.015]} />
           <meshBasicMaterial color="#60A5FA" />
         </mesh>
 
-        {/* 3-Bay Architectural Window Mullions */}
-        {[-0.95, 0.95].map((x) => (
-          <mesh key={x} position={[x, 0.14, 0]}>
-            <boxGeometry args={[0.07, 2.45, 0.18]} />
-            <meshStandardMaterial color="#262944" metalness={0.55} roughness={0.35} />
+        {/* 3-Bay Architectural Mullions */}
+        {[-0.92, 0.92].map((x) => (
+          <mesh key={x} position={[x, 2.18, 0]}>
+            <boxGeometry args={[0.07, 2.36, 0.22]} />
+            <meshStandardMaterial color="#252845" metalness={0.55} roughness={0.35} />
           </mesh>
         ))}
 
         {/* Tinted Observation Glass */}
-        <mesh position={[0, 0.14, -0.02]}>
-          <planeGeometry args={[5.6, 2.45]} />
+        <mesh position={[0, 2.18, -0.02]}>
+          <planeGeometry args={[5.5, 2.35]} />
           <meshPhysicalMaterial
             color="#93C5FD"
             transparent
@@ -121,64 +186,51 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
           />
         </mesh>
 
-        {/* Realistic Folded Curtains flanking the Panoramic Window (Reference 1) */}
-        {[-2.55, 2.55].map((sideX, sIdx) => (
-          <group key={sideX} position={[sideX, 0.12, 0.22]}>
-            {Array.from({ length: 6 }).map((_, fIdx) => {
-              const offset = (fIdx - 2.5) * 0.11;
-              const zCurve = Math.sin(fIdx * 1.3) * 0.045;
-              return (
-                <mesh
-                  key={fIdx}
-                  position={[offset, 0, zCurve]}
-                  castShadow
-                  receiveShadow
-                >
-                  <cylinderGeometry args={[0.065, 0.08, 2.65, 14]} />
-                  <meshStandardMaterial
-                    color={sIdx === 0 ? "#4C2A6A" : "#3E265E"}
-                    roughness={0.88}
-                    metalness={0.04}
-                  />
-                </mesh>
-              );
-            })}
-          </group>
-        ))}
+        {/* Sculpted Folded Curtains flanking the Panoramic Window */}
+        <mesh position={[-2.52, 2.15, 0.2]} geometry={curtainGeo} castShadow receiveShadow>
+          <meshStandardMaterial
+            color="#4B286D"
+            roughness={0.9}
+            metalness={0.02}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        <mesh position={[2.52, 2.15, 0.2]} geometry={curtainGeo} castShadow receiveShadow>
+          <meshStandardMaterial
+            color="#3E2563"
+            roughness={0.9}
+            metalness={0.02}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
       </group>
 
-      {/* ==================== LEFT & RIGHT ARCHITECTURAL WALLS ==================== */}
-      {/* Left wall with subtle recessed shelving alcove */}
-      <group position={[-4.6, 2.05, -0.3]} rotation={[0, Math.PI / 2, 0]}>
+      {/* ==================== LEFT, RIGHT & FRONT ENCLOSING WALLS ==================== */}
+      {/* Left wall + Built-in Bookshelf */}
+      <group position={[-4.5, 2.05, 0]} rotation={[0, Math.PI / 2, 0]}>
         <mesh receiveShadow>
-          <planeGeometry args={[7.8, 4.2]} />
-          <meshStandardMaterial color="#18192D" roughness={0.68} metalness={0.15} />
+          <planeGeometry args={[8.2, 4.1]} />
+          <meshStandardMaterial color="#191B30" roughness={0.65} metalness={0.15} />
         </mesh>
-        {/* Subtle vertical architectural wall ribs */}
-        {[-2.6, -0.8, 1.0, 2.8].map((x) => (
+        {[-2.8, -1.0, 0.8, 2.6].map((x) => (
           <mesh key={x} position={[x, 0, 0.04]} receiveShadow>
-            <boxGeometry args={[0.12, 4.1, 0.08]} />
-            <meshStandardMaterial color="#232542" roughness={0.5} metalness={0.25} />
+            <boxGeometry args={[0.1, 4.1, 0.08]} />
+            <meshStandardMaterial color="#232645" roughness={0.5} metalness={0.25} />
           </mesh>
         ))}
-        {/* Built-in Bookshelf Unit (Reference 1 left side) */}
-        <group position={[1.9, -0.1, 0.22]}>
-          <RoundedBox args={[1.4, 2.6, 0.36]} radius={0.02} castShadow receiveShadow>
+        {/* Built-in Bookshelf Unit */}
+        <group position={[1.85, -0.1, 0.22]}>
+          <RoundedBox args={[1.45, 2.6, 0.36]} radius={0.02} castShadow receiveShadow>
             <meshStandardMaterial color="#22243E" roughness={0.55} metalness={0.2} />
           </RoundedBox>
           {[-0.85, -0.25, 0.35, 0.95].map((y, idx) => (
             <group key={y} position={[0, y, 0.04]}>
               <mesh>
-                <boxGeometry args={[1.28, 0.04, 0.32]} />
+                <boxGeometry args={[1.32, 0.04, 0.32]} />
                 <meshStandardMaterial color="#2E3154" roughness={0.45} />
               </mesh>
-              {/* Books on shelf */}
               {Array.from({ length: 4 }).map((__, bIdx) => (
-                <mesh
-                  key={bIdx}
-                  position={[-0.42 + bIdx * 0.14, 0.14, 0]}
-                  castShadow
-                >
+                <mesh key={bIdx} position={[-0.44 + bIdx * 0.14, 0.14, 0]} castShadow>
                   <boxGeometry args={[0.09, 0.24 + (bIdx % 2) * 0.04, 0.22]} />
                   <meshStandardMaterial
                     color={["#4C1D95", "#1E3A8A", "#831843", "#334155"][(idx + bIdx) % 4]}
@@ -191,53 +243,77 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
         </group>
       </group>
 
-      {/* Right wall with acoustic panels & subtle LED strip */}
-      <group position={[4.6, 2.05, -0.3]} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Right wall */}
+      <group position={[4.5, 2.05, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <mesh receiveShadow>
-          <planeGeometry args={[7.8, 4.2]} />
-          <meshStandardMaterial color="#181A2E" roughness={0.65} metalness={0.18} />
+          <planeGeometry args={[8.2, 4.1]} />
+          <meshStandardMaterial color="#191B30" roughness={0.65} metalness={0.18} />
         </mesh>
-        {[-2.4, -0.8, 0.8, 2.4].map((x) => (
+        {[-2.6, -0.9, 0.9, 2.6].map((x) => (
           <mesh key={x} position={[x, 0, 0.04]} receiveShadow>
-            <boxGeometry args={[0.12, 4.1, 0.08]} />
+            <boxGeometry args={[0.1, 4.1, 0.08]} />
             <meshStandardMaterial color="#232645" roughness={0.5} metalness={0.25} />
           </mesh>
         ))}
-        {/* Subtle horizontal LED accent behind desk */}
         <mesh position={[0, 0.55, 0.03]}>
           <boxGeometry args={[3.4, 0.02, 0.02]} />
           <meshBasicMaterial color="#38BDF8" />
         </mesh>
       </group>
 
-      {/* ==================== CEILING WITH RECESSED CIRCULAR GALAXY SKYLIGHT (Reference 1 & 2) ==================== */}
-      <group position={[0, 4.1, -0.5]}>
-        {/* Outer ceiling frame */}
-        <mesh rotation={[Math.PI / 2, 0, 0]} receiveShadow>
-          <ringGeometry args={[2.15, 7.2, 64]} />
+      {/* Front wall behind camera so 360/orbit never sees outside void */}
+      <mesh position={[0, 2.05, 4.1]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[9.2, 4.1]} />
+        <meshStandardMaterial color="#15172A" roughness={0.7} />
+      </mesh>
+
+      {/* Perimeter Baseboard Molding */}
+      <mesh position={[0, 0.06, -3.96]}>
+        <boxGeometry args={[9.0, 0.12, 0.06]} />
+        <meshStandardMaterial color="#252845" roughness={0.45} />
+      </mesh>
+
+      {/* ==================== STEPPED RECESSED GALAXY CEILING INSTALLATION ==================== */}
+      <group position={[0, 4.05, 0]}>
+        {/* Continuous ceiling slab with circular cutout */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} geometry={ceilingGeo} receiveShadow>
           <meshStandardMaterial color="#16172B" roughness={0.58} metalness={0.22} />
         </mesh>
 
-        {/* Beveled recessed ceiling cove ring */}
-        <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.18, 0.1, 16, 64]} />
-          <meshStandardMaterial color="#2A2B4A" roughness={0.45} metalness={0.35} />
+        {/* Concentric stepped architectural cove moldings */}
+        <mesh position={[0, -0.02, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.32, 0.08, 16, 64]} />
+          <meshStandardMaterial color="#2B2C4D" roughness={0.45} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.14, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.16, 0.07, 16, 64]} />
+          <meshStandardMaterial color="#252644" roughness={0.45} metalness={0.3} />
         </mesh>
 
-        {/* Soft indirect violet-lavender cove LED */}
-        <mesh position={[0, -0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.12, 0.02, 12, 64]} />
+        {/* Recessed circular drum wall */}
+        <mesh position={[0, 0.22, -0.35]}>
+          <cylinderGeometry args={[2.18, 2.18, 0.45, 64, 1, true]} />
+          <meshStandardMaterial
+            color="#1E1F3A"
+            roughness={0.5}
+            side={THREE.BackSide}
+          />
+        </mesh>
+
+        {/* Indirect violet-lavender cove LED tucked inside the architectural recess */}
+        <mesh position={[0, 0.05, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.14, 0.02, 12, 64]} />
           <meshBasicMaterial color="#C084FC" />
         </mesh>
 
-        {/* Recessed Celestial Galaxy Dome Shader */}
+        {/* Recessed Celestial Galaxy Shader inside the ceiling dome */}
         <GalaxyShader
-          position={[0, 0.04, 0]}
+          position={[0, 0.42, -0.35]}
           rotation={[Math.PI / 2, 0, 0]}
           args={[4.4, 4.4]}
           isCircle
-          circleRadius={2.15}
-          intensity={1.05}
+          circleRadius={2.16}
+          intensity={1.08}
           reducedMotion={reducedMotion}
         />
       </group>

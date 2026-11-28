@@ -83,8 +83,8 @@ export default function UniverseCanvas({
             shadows="soft"
             dpr={isTablet ? [1, 1.35] : [1, 1.75]}
             camera={{
-              position: isTablet ? [-0.25, 2.0, 5.4] : [-0.25, 1.82, 4.3],
-              fov: isTablet ? 58 : 52,
+              position: isTablet ? [-0.15, 1.85, 3.55] : [-0.15, 1.72, 3.5],
+              fov: isTablet ? 62 : 54,
               near: 0.1,
               far: 60,
             }}
