@@ -1,0 +1,327 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Design tokens — Cosmic Orbital Palette
+   Midnight black-purple (#100D20), Deep cosmic purple (#21153A),
+   Violet (#7552B8), Lavender (#B69AFF), Soft pink (#E7A9D2),
+   Muted white (#F5F1FA).
+   ============================================================ */
+@layer base {
+  :root {
+    --bg-primary: #100d20;
+    --bg-secondary: #16102c;
+    --bg-tertiary: #21153a;
+    --text-primary: #f5f1fa;
+    --text-secondary: #c5bdd6;
+    --text-tertiary: #8c82a3;
+    --text-accent: #b69aff;
+    --border-subtle: rgba(182, 154, 255, 0.16);
+    --border-glow: rgba(182, 154, 255, 0.36);
+    --nebula-lilac: #b69aff;
+    --nebula-lavender: #b69aff;
+    --nebula-violet: #7552b8;
+    --nebula-pink: #e7a9d2;
+  }
+}
+
+@theme {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-tertiary: var(--bg-tertiary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-accent: var(--text-accent);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-glow: var(--border-glow);
+  --color-nebula-lilac: var(--nebula-lilac);
+  --color-nebula-lavender: var(--nebula-lavender);
+  --color-nebula-violet: var(--nebula-violet);
+  --color-nebula-pink: var(--nebula-pink);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-instrument), "Georgia", serif;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+section[id],
+div[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--nebula-lilac);
+  color: var(--bg-primary);
+}
+
+/* Visible, consistent focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--nebula-lilac);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(10, 7, 22, 0.72);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  border-radius: 9999px;
+  background: var(--nebula-lilac);
+  color: var(--bg-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translateY(-250%);
+  transition: transform 0.25s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-offset: 2px;
+}
+
+/* Subtle scrollbar for the dark theme */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2147;
+  border-radius: 9999px;
+  border: 2px solid var(--bg-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #42326b;
+}
+
+/* ============================================================
+   Shared component classes
+   ============================================================ */
+@layer components {
+  /* Mono uppercase kicker label with accent tick */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--nebula-lilac);
+  }
+
+  .kicker::before {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* Serif + italic accent word used across display headings */
+  .accent-word {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.01em;
+    color: var(--nebula-lilac);
+  }
+
+  /* Hairline border color — for bordered containers/rows only. Does NOT paint
+     a background. Use .hairline-bg for thin divider lines. */
+  .hairline {
+    border-color: rgba(182, 154, 255, 0.14);
+  }
+
+  /* Fill for 1px divider rules */
+  .hairline-bg {
+    background-color: rgba(182, 154, 255, 0.14);
+  }
+
+  /* Raised surface card */
+  .card {
+    background: linear-gradient(180deg, rgba(33, 21, 58, 0.55) 0%, rgba(16, 13, 32, 0.8) 100%);
+    border: 1px solid rgba(182, 154, 255, 0.14);
+    border-radius: 0.875rem;
+    box-shadow: inset 0 1px 0 rgba(245, 241, 250, 0.05);
+  }
+
+  /* Glass panel for 3D HUD & overlays */
+  .hud-glass {
+    background: rgba(16, 13, 32, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(182, 154, 255, 0.18);
+    box-shadow: 0 20px 50px rgba(8, 5, 18, 0.6), inset 0 1px 0 rgba(245, 241, 250, 0.06);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    background: rgba(182, 154, 255, 0.06);
+    border: 1px solid rgba(182, 154, 255, 0.16);
+    border-radius: 9999px;
+    white-space: nowrap;
+    transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .chip:hover {
+    color: var(--text-primary);
+    border-color: var(--border-glow);
+    background: rgba(182, 154, 255, 0.12);
+  }
+
+  /* Primary action */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8125rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    color: var(--bg-primary);
+    background: linear-gradient(135deg, #b69aff 0%, #e7a9d2 100%);
+    box-shadow: inset 0 0 0 1px rgba(245, 241, 250, 0.35), 0 8px 24px rgba(117, 82, 184, 0.32);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: inset 0 0 0 1px rgba(245, 241, 250, 0.5), 0 12px 32px rgba(182, 154, 255, 0.36);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8125rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    color: var(--text-primary);
+    background: rgba(33, 21, 58, 0.45);
+    border: 1px solid rgba(182, 154, 255, 0.22);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease,
+      border-color 0.3s ease, color 0.3s ease;
+  }
+
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    border-color: rgba(182, 154, 255, 0.5);
+    background: rgba(117, 82, 184, 0.22);
+  }
+
+  /* Horizontal screenshot strip: scrollable with snap, no visible scrollbar */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hover lift + glow for gallery devices */
+  .gallery-device {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+  }
+
+  .gallery-device:hover {
+    transform: translateY(-10px);
+    filter: drop-shadow(0 24px 44px rgba(182, 154, 255, 0.22));
+  }
+
+  /* Numbered index label (editorial section markers) */
+  .index-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    color: var(--text-tertiary);
+  }
+
+  /* Shared editorial type treatments */
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.03;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  .lede {
+    max-width: 38rem;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .chip-sm {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.625rem;
+  }
+}
