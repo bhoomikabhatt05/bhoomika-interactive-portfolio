@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -15,13 +15,11 @@ type CocoState =
   | "stretch"
   | "lookWindow";
 
-// Walkable floor bounds inside the reconstructed corner studio
 const WALK_MIN_X = -1.7;
 const WALK_MAX_X = 1.25;
 const WALK_MIN_Z = -1.2;
 const WALK_MAX_Z = 2.15;
 
-// Meaningful room anchors for Coco
 const CUSHION_POS = new THREE.Vector2(-0.45, 0.55);
 const WINDOW_POS = new THREE.Vector2(-1.65, -0.05);
 const DESK_POS = new THREE.Vector2(1.05, -1.05);
@@ -29,6 +27,76 @@ const LOUNGE_POS = new THREE.Vector2(-1.2, 1.45);
 
 interface CocoDogProps {
   reducedMotion: boolean;
+}
+
+/**
+ * Continuous sculpted Spitz torso (rump -> tucked waist -> deep fluffy chest ruff -> neck)
+ */
+function createSpitzTorsoGeometry(): THREE.LatheGeometry {
+  const pts = [
+    new THREE.Vector2(0.0, -0.2),
+    new THREE.Vector2(0.075, -0.17),
+    new THREE.Vector2(0.1, -0.1),
+    new THREE.Vector2(0.094, -0.02),
+    new THREE.Vector2(0.115, 0.08),
+    new THREE.Vector2(0.128, 0.14),
+    new THREE.Vector2(0.105, 0.19),
+    new THREE.Vector2(0.068, 0.23),
+    new THREE.Vector2(0.0, 0.24),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 28);
+  geo.rotateX(Math.PI / 2);
+  return geo;
+}
+
+/**
+ * Beveled upright triangular Spitz ear
+ */
+function createSpitzEarGeometry(scale = 1): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.03 * scale, 0);
+  shape.quadraticCurveTo(-0.026 * scale, 0.055 * scale, 0, 0.092 * scale);
+  shape.quadraticCurveTo(0.026 * scale, 0.055 * scale, 0.03 * scale, 0);
+  shape.closePath();
+
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: 0.012 * scale,
+    bevelEnabled: true,
+    bevelThickness: 0.004 * scale,
+    bevelSize: 0.004 * scale,
+    bevelSegments: 2,
+  });
+}
+
+/**
+ * Subtle fur-strand bump texture so Coco's coat catches rim light softly
+ */
+function createFurBumpTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1) * size;
+    const y = Math.abs((Math.sin(i * 78.233) * 43758.5453) % 1) * size;
+    ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 1, y + 6);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
 }
 
 export default function CocoDog({ reducedMotion }: CocoDogProps) {
@@ -51,6 +119,23 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
   const [showIntro, setShowIntro] = useState(false);
   const speechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const torsoGeo = useMemo(() => createSpitzTorsoGeometry(), []);
+  const outerEarGeo = useMemo(() => createSpitzEarGeometry(1), []);
+  const innerEarGeo = useMemo(() => createSpitzEarGeometry(0.62), []);
+  const furBump = useMemo(() => createFurBumpTexture(), []);
+
+  // Plumed curled Spitz tail arching gracefully over the back
+  const tailGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0.08, -0.05),
+      new THREE.Vector3(0, 0.17, 0.01),
+      new THREE.Vector3(0.01, 0.19, 0.1),
+      new THREE.Vector3(0.02, 0.14, 0.14),
+    ]);
+    return new THREE.TubeGeometry(curve, 24, 0.044, 14, false);
+  }, []);
+
   const ai = useRef({
     state: "sit" as CocoState,
     timer: 3.2,
@@ -66,10 +151,15 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
 
   useEffect(() => {
     return () => {
+      torsoGeo.dispose();
+      outerEarGeo.dispose();
+      innerEarGeo.dispose();
+      tailGeo.dispose();
+      furBump?.dispose();
       document.body.style.cursor = "auto";
       if (speechTimerRef.current) clearTimeout(speechTimerRef.current);
     };
-  }, []);
+  }, [torsoGeo, outerEarGeo, innerEarGeo, tailGeo, furBump]);
 
   const pickNextBehavior = () => {
     const cur = ai.current;
@@ -153,7 +243,7 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
           while (diff < -Math.PI) diff += Math.PI * 2;
           cur.yaw += diff * Math.min(1, delta * 4.5);
 
-          cur.speed = THREE.MathUtils.lerp(cur.speed, 0.52, delta * 3.5);
+          cur.speed = THREE.MathUtils.lerp(cur.speed, 0.5, delta * 3.5);
           cur.pos.x = THREE.MathUtils.clamp(
             cur.pos.x + Math.sin(cur.yaw) * cur.speed * delta,
             WALK_MIN_X,
@@ -177,7 +267,6 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
         }
       }
 
-      // Blinking
       cur.blinkTimer -= delta;
       if (cur.blinkTimer <= 0) {
         if (!cur.isBlinking) {
@@ -201,23 +290,22 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
     const isStretching = cur.state === "stretch";
     const isHappy = cur.reactedTimer > 0;
 
-    // Grounded body height & posture (paws always stay at y=0)
-    let targetBodyY = 0.2;
+    let targetBodyY = 0.205;
     let targetBodyPitch = 0;
     if (isSitting) {
-      targetBodyY = 0.16;
+      targetBodyY = 0.165;
       targetBodyPitch = -0.28;
     } else if (isLying) {
-      targetBodyY = 0.1;
+      targetBodyY = 0.105;
       targetBodyPitch = 0.03;
     } else if (isStretching) {
-      targetBodyY = 0.17;
+      targetBodyY = 0.175;
       targetBodyPitch = 0.24;
     } else if (isWalking) {
-      targetBodyY = 0.2 + Math.abs(Math.sin(cur.walkPhase)) * 0.018;
+      targetBodyY = 0.205 + Math.abs(Math.sin(cur.walkPhase)) * 0.016;
     }
     if (isHappy && !isLying) {
-      targetBodyY += Math.abs(Math.sin(t * 11)) * 0.035;
+      targetBodyY += Math.abs(Math.sin(t * 11)) * 0.032;
     }
 
     bodyRef.current.position.y = THREE.MathUtils.lerp(
@@ -231,18 +319,16 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
       delta * 6
     );
     bodyRef.current.rotation.z = isWalking
-      ? Math.sin(cur.walkPhase) * 0.045
+      ? Math.sin(cur.walkPhase) * 0.04
       : THREE.MathUtils.lerp(bodyRef.current.rotation.z, 0, delta * 5);
 
-    // Subtle breathing
-    const breath = 1 + Math.sin(t * (isSleeping ? 1.8 : 3.0)) * (isSleeping ? 0.025 : 0.015);
+    const breath = 1 + Math.sin(t * (isSleeping ? 1.8 : 3.0)) * (isSleeping ? 0.025 : 0.014);
     bodyRef.current.scale.set(1, breath, 1);
 
-    // Head & neck articulation
     let targetHeadPitch = 0;
-    let targetHeadYaw = Math.sin(t * 0.7) * 0.15;
+    let targetHeadYaw = Math.sin(t * 0.65) * 0.14;
     if (isSleeping) {
-      targetHeadPitch = 0.48;
+      targetHeadPitch = 0.45;
       targetHeadYaw = 0.35;
     } else if (isSniffing) {
       targetHeadPitch = 0.45 + Math.sin(t * 8) * 0.07;
@@ -270,30 +356,26 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
       neckRef.current.rotation.x = isSitting ? 0.22 : isLying ? 0.15 : 0;
     }
 
-    // Pointed Spitz ear twitches
     if (earLRef.current && earRRef.current) {
-      const twitch = Math.sin(t * 2.1) > 0.92 ? 0.14 : 0;
-      earLRef.current.rotation.z = 0.16 + twitch + (isHappy ? 0.08 : 0);
-      earRRef.current.rotation.z = -0.16 - (isHappy ? 0.08 : 0);
+      const twitch = Math.sin(t * 2.1) > 0.92 ? 0.12 : 0;
+      earLRef.current.rotation.z = 0.14 + twitch + (isHappy ? 0.07 : 0);
+      earRRef.current.rotation.z = -0.14 - (isHappy ? 0.07 : 0);
     }
 
-    // Eye blinking
     const eyeScaleY = cur.isBlinking || isSleeping ? 0.12 : 1;
     if (eyeLRef.current && eyeRRef.current) {
       eyeLRef.current.scale.y = eyeScaleY;
       eyeRRef.current.scale.y = eyeScaleY;
     }
 
-    // Fluffy curled Spitz tail wagging
     if (tailRef.current) {
       const wagSpeed = isHappy ? 15 : isWalking ? 9 : isSleeping ? 1.2 : 4.2;
-      const wagAmp = isHappy ? 0.45 : isSleeping ? 0.05 : 0.22;
+      const wagAmp = isHappy ? 0.42 : isSleeping ? 0.05 : 0.2;
       tailRef.current.rotation.z = Math.sin(t * wagSpeed) * wagAmp;
     }
 
-    // 4-leg diagonal trot gait & seated/lying tuck
-    const swing = isWalking ? Math.sin(cur.walkPhase) * 0.48 : 0;
-    const oppSwing = isWalking ? Math.sin(cur.walkPhase + Math.PI) * 0.48 : 0;
+    const swing = isWalking ? Math.sin(cur.walkPhase) * 0.45 : 0;
+    const oppSwing = isWalking ? Math.sin(cur.walkPhase + Math.PI) * 0.45 : 0;
 
     if (legFLRef.current && legFRRef.current && legBLRef.current && legBRRef.current) {
       if (isLying) {
@@ -352,130 +434,121 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Dynamic Contact Shadow directly on floor */}
+      {/* Ground Contact Shadow */}
       <mesh ref={shadowRef} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.25, 24]} />
-        <meshBasicMaterial color="#090714" transparent opacity={0.42} />
+        <meshBasicMaterial color="#0A0812" transparent opacity={0.44} />
       </mesh>
 
-      {/* Main Articulated White Indian Spitz Body */}
-      <group ref={bodyRef} position={[0, 0.2, 0]}>
-        {/* Torso */}
-        <mesh castShadow receiveShadow rotation={[Math.PI / 2, 0, 0]}>
-          <capsuleGeometry args={[0.108, 0.23, 12, 20]} />
-          <meshStandardMaterial
-            color="#FCFAF7"
-            emissive={hovered ? "#F0A6CA" : "#000000"}
-            emissiveIntensity={0.12}
+      {/* Main Sculpted White Indian Spitz */}
+      <group ref={bodyRef} position={[0, 0.205, 0]}>
+        {/* Continuous Sculpted Torso with Sheen Fur Material */}
+        <mesh geometry={torsoGeo} castShadow receiveShadow>
+          <meshPhysicalMaterial
+            color="#F8F4EE"
+            bumpMap={furBump ?? undefined}
+            bumpScale={0.006}
             roughness={0.86}
+            sheen={1.0}
+            sheenRoughness={0.65}
+            sheenColor="#FFF4E8"
+            emissive={hovered ? "#F0A6CA" : "#000000"}
+            emissiveIntensity={0.08}
           />
         </mesh>
 
-        {/* Dense Fluffy White Spitz Chest Ruff */}
-        {[
-          [0, 0.02, 0.13, 0.128],
-          [-0.055, 0.01, 0.115, 0.095],
-          [0.055, 0.01, 0.115, 0.095],
-          [0, -0.025, 0.145, 0.092],
-        ].map(([x, y, z, r], idx) => (
-          <mesh key={idx} position={[x, y, z]} castShadow>
-            <sphereGeometry args={[r, 14, 14]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.92} />
-          </mesh>
-        ))}
-
-        {/* Neck & Head */}
-        <group ref={neckRef} position={[0, 0.095, 0.155]}>
-          <group ref={headRef} position={[0, 0.065, 0.03]}>
-            {/* Rounded Fluffy Spitz Skull */}
-            <mesh castShadow>
-              <sphereGeometry args={[0.104, 18, 18]} />
-              <meshStandardMaterial color="#FFFFFF" roughness={0.88} />
+        {/* Neck & Sculpted Spitz Head */}
+        <group ref={neckRef} position={[0, 0.1, 0.175]}>
+          <group ref={headRef} position={[0, 0.055, 0.03]}>
+            {/* Slightly flattened, wide Spitz cranium */}
+            <mesh scale={[1.05, 0.96, 1.02]} castShadow>
+              <sphereGeometry args={[0.098, 22, 22]} />
+              <meshPhysicalMaterial
+                color="#FAF6F0"
+                bumpMap={furBump ?? undefined}
+                bumpScale={0.005}
+                roughness={0.85}
+                sheen={1.0}
+                sheenColor="#FFF4E8"
+              />
             </mesh>
-            {/* Cheek Fluff */}
-            {[-0.072, 0.072].map((x, i) => (
-              <mesh key={i} position={[x, -0.018, 0.015]} castShadow>
-                <sphereGeometry args={[0.058, 12, 12]} />
-                <meshStandardMaterial color="#FFFFFF" roughness={0.92} />
+
+            {/* Tapered Fox-Like Spitz Muzzle */}
+            <mesh
+              position={[0, -0.022, 0.09]}
+              rotation={[Math.PI / 2 + 0.08, 0, 0]}
+              scale={[0.92, 1.0, 0.78]}
+              castShadow
+            >
+              <coneGeometry args={[0.044, 0.095, 18]} />
+              <meshPhysicalMaterial color="#FBF8F3" roughness={0.84} sheen={0.7} />
+            </mesh>
+
+            {/* Glossy Dark Button Nose */}
+            <mesh position={[0, -0.014, 0.138]}>
+              <sphereGeometry args={[0.015, 12, 12]} />
+              <meshStandardMaterial color="#1A151C" roughness={0.14} metalness={0.1} />
+            </mesh>
+
+            {/* Expressive Dark Almond Eyes + Specular Catchlights */}
+            <mesh ref={eyeLRef} position={[-0.04, 0.018, 0.084]}>
+              <sphereGeometry args={[0.014, 12, 12]} />
+              <meshStandardMaterial color="#120E14" roughness={0.1} />
+            </mesh>
+            <mesh ref={eyeRRef} position={[0.04, 0.018, 0.084]}>
+              <sphereGeometry args={[0.014, 12, 12]} />
+              <meshStandardMaterial color="#120E14" roughness={0.1} />
+            </mesh>
+
+            {/* Beveled Upright Triangular Spitz Ears */}
+            <group ref={earLRef} position={[-0.058, 0.074, -0.008]} rotation={[0.08, 0.12, 0.14]}>
+              <mesh geometry={outerEarGeo} castShadow>
+                <meshPhysicalMaterial color="#FAF6F0" roughness={0.85} sheen={0.8} />
               </mesh>
-            ))}
-
-            {/* Tapered Spitz Muzzle */}
-            <mesh position={[0, -0.022, 0.095]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-              <coneGeometry args={[0.044, 0.09, 14]} />
-              <meshStandardMaterial color="#FAF7F2" roughness={0.85} />
-            </mesh>
-            {/* Dark Button Nose */}
-            <mesh position={[0, -0.014, 0.142]}>
-              <sphereGeometry args={[0.017, 10, 10]} />
-              <meshStandardMaterial color="#1E1822" roughness={0.3} />
-            </mesh>
-
-            {/* Expressive Dark Eyes with Subtle Catchlights */}
-            <mesh ref={eyeLRef} position={[-0.042, 0.018, 0.088]}>
-              <sphereGeometry args={[0.015, 10, 10]} />
-              <meshStandardMaterial color="#14101A" roughness={0.18} />
-            </mesh>
-            <mesh ref={eyeRRef} position={[0.042, 0.018, 0.088]}>
-              <sphereGeometry args={[0.015, 10, 10]} />
-              <meshStandardMaterial color="#14101A" roughness={0.18} />
-            </mesh>
-
-            {/* Pointed Upright Spitz Ears with Soft Pink Inner Ear */}
-            <group ref={earLRef} position={[-0.064, 0.085, -0.005]} rotation={[0.1, 0, 0.16]}>
-              <mesh castShadow>
-                <coneGeometry args={[0.036, 0.092, 12]} />
-                <meshStandardMaterial color="#FFFFFF" roughness={0.88} />
-              </mesh>
-              <mesh position={[0, -0.004, 0.014]}>
-                <coneGeometry args={[0.021, 0.064, 10]} />
-                <meshStandardMaterial color="#F4B8C8" roughness={0.82} />
+              <mesh position={[0, 0.008, 0.011]} geometry={innerEarGeo}>
+                <meshStandardMaterial color="#F0B8C8" roughness={0.8} />
               </mesh>
             </group>
-            <group ref={earRRef} position={[0.064, 0.085, -0.005]} rotation={[0.1, 0, -0.16]}>
-              <mesh castShadow>
-                <coneGeometry args={[0.036, 0.092, 12]} />
-                <meshStandardMaterial color="#FFFFFF" roughness={0.88} />
+            <group ref={earRRef} position={[0.058, 0.074, -0.008]} rotation={[0.08, -0.12, -0.14]}>
+              <mesh geometry={outerEarGeo} castShadow>
+                <meshPhysicalMaterial color="#FAF6F0" roughness={0.85} sheen={0.8} />
               </mesh>
-              <mesh position={[0, -0.004, 0.014]}>
-                <coneGeometry args={[0.021, 0.064, 10]} />
-                <meshStandardMaterial color="#F4B8C8" roughness={0.82} />
+              <mesh position={[0, 0.008, 0.011]} geometry={innerEarGeo}>
+                <meshStandardMaterial color="#F0B8C8" roughness={0.8} />
               </mesh>
             </group>
           </group>
         </group>
 
-        {/* Lush Fluffy Curled Spitz Tail */}
-        <group ref={tailRef} position={[0, 0.065, -0.155]}>
-          <mesh position={[0, 0.075, -0.02]} rotation={[-0.5, 0, 0]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.94} />
-          </mesh>
-          <mesh position={[0, 0.135, 0.035]} castShadow>
-            <sphereGeometry args={[0.056, 12, 12]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.94} />
-          </mesh>
-          <mesh position={[0, 0.135, 0.085]} castShadow>
-            <sphereGeometry args={[0.042, 10, 10]} />
-            <meshStandardMaterial color="#FAF7F2" roughness={0.94} />
+        {/* Plumed Curled Spitz Tail (CatmullRomCurve3 TubeGeometry) */}
+        <group ref={tailRef} position={[0, 0.05, -0.16]}>
+          <mesh geometry={tailGeo} castShadow>
+            <meshPhysicalMaterial
+              color="#FAF6F0"
+              bumpMap={furBump ?? undefined}
+              bumpScale={0.007}
+              roughness={0.9}
+              sheen={1.0}
+              sheenColor="#FFF4E8"
+            />
           </mesh>
         </group>
 
-        {/* 4 Feathered Short-to-Medium Legs with Grounded Paws */}
+        {/* 4 Feathered Legs with Grounded Paws */}
         {[
-          { ref: legFLRef, pos: [-0.064, -0.065, 0.1] as [number, number, number] },
-          { ref: legFRRef, pos: [0.064, -0.065, 0.1] as [number, number, number] },
-          { ref: legBLRef, pos: [-0.064, -0.065, -0.1] as [number, number, number] },
-          { ref: legBRRef, pos: [0.064, -0.065, -0.1] as [number, number, number] },
+          { ref: legFLRef, pos: [-0.062, -0.065, 0.1] as [number, number, number] },
+          { ref: legFRRef, pos: [0.062, -0.065, 0.1] as [number, number, number] },
+          { ref: legBLRef, pos: [-0.062, -0.065, -0.1] as [number, number, number] },
+          { ref: legBRRef, pos: [0.062, -0.065, -0.1] as [number, number, number] },
         ].map((leg, i) => (
           <group key={i} ref={leg.ref} position={leg.pos}>
-            <mesh position={[0, -0.062, 0]} castShadow>
-              <capsuleGeometry args={[0.028, 0.078, 8, 12]} />
-              <meshStandardMaterial color="#FCFAF7" roughness={0.88} />
+            <mesh position={[0, -0.064, 0]} castShadow>
+              <capsuleGeometry args={[0.026, 0.08, 8, 12]} />
+              <meshPhysicalMaterial color="#F8F4EE" roughness={0.88} sheen={0.7} />
             </mesh>
-            <mesh position={[0, -0.118, 0.014]} castShadow>
-              <sphereGeometry args={[0.027, 10, 10]} />
-              <meshStandardMaterial color="#FFFFFF" roughness={0.85} />
+            <mesh position={[0, -0.122, 0.012]} scale={[1, 0.72, 1.25]} castShadow>
+              <sphereGeometry args={[0.025, 12, 12]} />
+              <meshPhysicalMaterial color="#FAF6F0" roughness={0.85} />
             </mesh>
           </group>
         ))}

@@ -3,12 +3,14 @@
 import React, { Component, Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ProjectData } from "@/data/projects";
+import * as THREE from "three";
 import SpaceEnvironment from "./SpaceEnvironment";
 import MainRoom from "./MainRoom";
 import BedroomArea from "./BedroomArea";
 import Workstation from "./Workstation";
 import CocoDog from "./CocoDog";
 import InteractionManager from "./InteractionManager";
+import PostProcessing from "./PostProcessing";
 import LoadingScreen from "./LoadingScreen";
 import { PanelType, UniverseTarget } from "./types";
 
@@ -93,6 +95,8 @@ export default function UniverseCanvas({
               antialias: true,
               powerPreference: "high-performance",
               alpha: false,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.05,
             }}
             onCreated={({ gl }) => {
               setReady(true);
@@ -119,6 +123,7 @@ export default function UniverseCanvas({
               activeTarget={activeTarget}
               reducedMotion={reducedMotion}
             />
+            <PostProcessing reducedMotion={reducedMotion} />
           </Canvas>
         </Suspense>
       </CanvasErrorBoundary>

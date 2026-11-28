@@ -4,13 +4,14 @@ import { useMemo, useEffect, useState } from "react";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { PanelType } from "./types";
+import { createLinenTexture } from "./roomMaterials";
 
 interface BedroomAreaProps {
   onSelectPanel: (panel: Exclude<PanelType, null>) => void;
 }
 
 function createPillowGeometry(w: number, h: number, d: number): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(w, h, d, 18, 10, 18);
+  const geo = new THREE.BoxGeometry(w, h, d, 20, 10, 20);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -19,15 +20,15 @@ function createPillowGeometry(w: number, h: number, d: number): THREE.BufferGeom
     const nx = x / (w / 2);
     const nz = z / (d / 2);
     const puff = Math.cos(nx * Math.PI * 0.48) * Math.cos(nz * Math.PI * 0.48);
-    const pinch = 1 - 0.16 * (nx * nx * nz * nz);
-    pos.setY(i, y * (0.45 + 0.85 * puff) * pinch);
+    const pinch = 1 - 0.18 * (nx * nx * nz * nz);
+    pos.setY(i, y * (0.42 + 0.88 * puff) * pinch);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
 function createDuvetGeometry(w: number, h: number, d: number): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(w, h, d, 24, 8, 24);
+  const geo = new THREE.BoxGeometry(w, h, d, 26, 8, 26);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -35,270 +36,399 @@ function createDuvetGeometry(w: number, h: number, d: number): THREE.BufferGeome
     const z = pos.getZ(i);
     const nx = x / (w / 2);
     const nz = z / (d / 2);
-    const edgeDrop = Math.pow(Math.max(0, Math.abs(nx) - 0.72) / 0.28, 2) * 0.09;
-    const wrinkle = Math.sin(nx * 4 + nz * 9) * 0.012;
+    const edgeDrop = Math.pow(Math.max(0, Math.abs(nx) - 0.72) / 0.28, 2) * 0.1;
+    const wrinkle = Math.sin(nx * 5 + nz * 8) * 0.011;
     pos.setY(i, y - edgeDrop + (y > 0 ? wrinkle : 0));
   }
   geo.computeVertexNormals();
   return geo;
 }
 
+function createCeramicLampBaseGeometry(): THREE.LatheGeometry {
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.075, 0.0),
+    new THREE.Vector2(0.095, 0.05),
+    new THREE.Vector2(0.085, 0.12),
+    new THREE.Vector2(0.04, 0.19),
+    new THREE.Vector2(0.025, 0.24),
+  ];
+  return new THREE.LatheGeometry(pts, 28);
+}
+
+function createPleatedShadeGeometry(): THREE.LatheGeometry {
+  const pts = [
+    new THREE.Vector2(0.15, 0.0),
+    new THREE.Vector2(0.11, 0.18),
+  ];
+  return new THREE.LatheGeometry(pts, 32);
+}
+
+function createTaperedLegGeometry(height: number): THREE.LatheGeometry {
+  const pts = [
+    new THREE.Vector2(0.015, 0.0),
+    new THREE.Vector2(0.028, height),
+  ];
+  return new THREE.LatheGeometry(pts, 14);
+}
+
+function createDogBedBolsterGeometry(): THREE.LatheGeometry {
+  const pts = [
+    new THREE.Vector2(0.28, 0.0),
+    new THREE.Vector2(0.42, 0.0),
+    new THREE.Vector2(0.45, 0.06),
+    new THREE.Vector2(0.42, 0.12),
+    new THREE.Vector2(0.35, 0.13),
+    new THREE.Vector2(0.29, 0.06),
+    new THREE.Vector2(0.0, 0.05),
+  ];
+  return new THREE.LatheGeometry(pts, 36);
+}
+
 export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
   const [hoveredAbout, setHoveredAbout] = useState(false);
 
-  const fabricTexture = useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+  const linenBump = useMemo(() => createLinenTexture(), []);
+  const pillowBackGeo = useMemo(() => createPillowGeometry(0.62, 0.16, 0.42), []);
+  const pillowFrontGeo = useMemo(() => createPillowGeometry(0.46, 0.14, 0.32), []);
+  const duvetGeo = useMemo(() => createDuvetGeometry(1.66, 0.24, 1.54), []);
+  const lampBaseGeo = useMemo(() => createCeramicLampBaseGeometry(), []);
+  const lampShadeGeo = useMemo(() => createPleatedShadeGeometry(), []);
+  const bedLegGeo = useMemo(() => createTaperedLegGeometry(0.14), []);
+  const chairLegGeo = useMemo(() => createTaperedLegGeometry(0.22), []);
+  const dogBedGeo = useMemo(() => createDogBedBolsterGeometry(), []);
 
-    ctx.fillStyle = "#7B669E";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 4) {
-      ctx.fillStyle = y % 8 === 0 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.05)";
-      ctx.fillRect(0, y, 256, 2);
-    }
-    for (let x = 0; x < 256; x += 4) {
-      ctx.fillStyle = x % 8 === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.04)";
-      ctx.fillRect(x, 0, 2, 256);
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(5, 5);
-    return tex;
+  const floorLampArmGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.03, 0),
+      new THREE.Vector3(0, 1.35, 0),
+      new THREE.Vector3(0.06, 1.72, 0.05),
+      new THREE.Vector3(0.22, 1.82, 0.14),
+      new THREE.Vector3(0.28, 1.72, 0.18),
+    ]);
+    return new THREE.TubeGeometry(curve, 24, 0.015, 10, false);
   }, []);
 
   const aboutPosterTexture = useMemo(() => {
     if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
-    canvas.width = 420;
-    canvas.height = 540;
+    canvas.width = 480;
+    canvas.height = 600;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    ctx.fillStyle = "#1E1933";
-    ctx.fillRect(0, 0, 420, 540);
-    ctx.strokeStyle = "#F0A6CA";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(18, 18, 384, 504);
+    // Warm cream gallery matboard
+    ctx.fillStyle = "#EAE0D2";
+    ctx.fillRect(0, 0, 480, 600);
 
-    // Warm moon & hills illustration
-    const grad = ctx.createRadialGradient(210, 175, 10, 210, 175, 120);
-    grad.addColorStop(0, "#FDE68A");
-    grad.addColorStop(0.5, "#FDBA74");
-    grad.addColorStop(1, "rgba(253,186,116,0)");
+    // Inner art print
+    ctx.fillStyle = "#1E1B2E";
+    ctx.fillRect(36, 36, 408, 528);
+
+    // Retro 90s anime twilight sunset horizon
+    const grad = ctx.createLinearGradient(36, 36, 36, 360);
+    grad.addColorStop(0, "#1D2442");
+    grad.addColorStop(0.55, "#4E3352");
+    grad.addColorStop(1, "#C87A70");
     ctx.fillStyle = grad;
+    ctx.fillRect(48, 48, 384, 290);
+
+    ctx.fillStyle = "#FFE5B4";
     ctx.beginPath();
-    ctx.arc(210, 175, 120, 0, Math.PI * 2);
+    ctx.arc(240, 195, 58, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Silhouette hills
+    ctx.fillStyle = "#171424";
+    ctx.beginPath();
+    ctx.moveTo(48, 338);
+    ctx.quadraticCurveTo(160, 265, 270, 315);
+    ctx.quadraticCurveTo(360, 280, 432, 325);
+    ctx.lineTo(432, 338);
+    ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = "#FAF3E8";
-    ctx.font = "bold 28px sans-serif";
-    ctx.fillText("BHOOMIKA BHATT", 48, 360);
-    ctx.fillStyle = "#B8A9E8";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("BHOOMIKA BHATT", 56, 400);
+    ctx.fillStyle = "#D4A373";
     ctx.font = "16px monospace";
-    ctx.fillText("B.Tech CSE · 2027", 48, 396);
-    ctx.fillStyle = "#F0A6CA";
-    ctx.font = "15px monospace";
-    ctx.fillText("iOS & Software Engineer", 48, 426);
+    ctx.fillText("B.Tech CSE · Expected 2027", 56, 434);
     ctx.fillStyle = "#C8BED8";
-    ctx.font = "14px sans-serif";
-    ctx.fillText("Click to read About Me ->", 48, 472);
+    ctx.font = "15px sans-serif";
+    ctx.fillText("iOS & Software Engineering", 56, 466);
+    ctx.fillStyle = "#E8A4C4";
+    ctx.font = "13px monospace";
+    ctx.fillText("Click frame to open About Me ->", 56, 518);
 
     const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     return tex;
   }, []);
 
-  const pillowBackGeo = useMemo(() => createPillowGeometry(0.62, 0.16, 0.42), []);
-  const pillowFrontGeo = useMemo(() => createPillowGeometry(0.46, 0.14, 0.32), []);
-  const duvetGeo = useMemo(() => createDuvetGeometry(1.66, 0.24, 1.54), []);
-
   useEffect(() => {
     return () => {
-      fabricTexture?.dispose();
-      aboutPosterTexture?.dispose();
+      linenBump?.dispose();
       pillowBackGeo.dispose();
       pillowFrontGeo.dispose();
       duvetGeo.dispose();
+      lampBaseGeo.dispose();
+      lampShadeGeo.dispose();
+      bedLegGeo.dispose();
+      chairLegGeo.dispose();
+      dogBedGeo.dispose();
+      floorLampArmGeo.dispose();
+      aboutPosterTexture?.dispose();
       document.body.style.cursor = "auto";
     };
-  }, [fabricTexture, aboutPosterTexture, pillowBackGeo, pillowFrontGeo, duvetGeo]);
+  }, [
+    linenBump,
+    pillowBackGeo,
+    pillowFrontGeo,
+    duvetGeo,
+    lampBaseGeo,
+    lampShadeGeo,
+    bedLegGeo,
+    chairLegGeo,
+    dogBedGeo,
+    floorLampArmGeo,
+    aboutPosterTexture,
+  ]);
 
   return (
     <group>
-      {/* ==================== SLEEPING ALCOVE (Back-Left against Back Wall, facing +Z) ==================== */}
+      {/* ==================== CONTEMPORARY WALNUT & LINEN BED (Back-Left) ==================== */}
       <group position={[-2.45, 0, -2.95]}>
-        {/* Low-Profile Walnut Platform Bed Frame */}
+        {/* 4 Tapered Walnut Legs */}
+        {[
+          [-0.82, 0, -1.08],
+          [0.82, 0, -1.08],
+          [-0.82, 0, 1.08],
+          [0.82, 0, 1.08],
+        ].map(([lx, ly, lz], i) => (
+          <mesh key={i} position={[lx, ly, lz]} geometry={bedLegGeo} castShadow>
+            <meshStandardMaterial color="#3E2820" roughness={0.48} />
+          </mesh>
+        ))}
+
+        {/* Walnut Platform Frame */}
         <RoundedBox
-          args={[1.82, 0.28, 2.38]}
-          radius={0.06}
-          smoothness={4}
-          position={[0, 0.18, 0]}
+          args={[1.82, 0.16, 2.36]}
+          radius={0.03}
+          position={[0, 0.21, 0]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#4E362C" roughness={0.55} metalness={0.06} />
+          <meshStandardMaterial color="#4A3228" roughness={0.48} metalness={0.05} />
         </RoundedBox>
 
-        {/* Subtle Warm Amber Under-Bed Glow */}
-        <mesh position={[0, 0.035, 0]}>
-          <boxGeometry args={[1.64, 0.016, 2.18]} />
-          <meshBasicMaterial color="#FDBA74" />
-        </mesh>
-
-        {/* Deep Plum Upholstered Headboard against Back Wall */}
+        {/* Tufted Linen Headboard with Walnut Surround */}
         <RoundedBox
-          args={[1.88, 0.98, 0.22]}
-          radius={0.08}
-          smoothness={4}
-          position={[0, 0.56, -1.1]}
+          args={[1.92, 0.96, 0.14]}
+          radius={0.035}
+          position={[0, 0.62, -1.14]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#3F3259" roughness={0.78} metalness={0.04} />
+          <meshStandardMaterial color="#4A3228" roughness={0.5} />
         </RoundedBox>
+        {[-0.44, 0.44].map((hx) => (
+          <RoundedBox
+            key={hx}
+            args={[0.84, 0.8, 0.08]}
+            radius={0.04}
+            position={[hx, 0.64, -1.05]}
+            castShadow
+          >
+            <meshPhysicalMaterial
+              color="#DDD3C8"
+              bumpMap={linenBump ?? undefined}
+              bumpScale={0.015}
+              roughness={0.88}
+              sheen={0.35}
+              sheenColor="#FAF3E8"
+            />
+          </RoundedBox>
+        ))}
 
-        {/* Warm Cream Mattress */}
+        {/* Tailored Cream Mattress */}
         <RoundedBox
           args={[1.64, 0.22, 2.12]}
-          radius={0.06}
-          smoothness={4}
-          position={[0, 0.41, 0.04]}
+          radius={0.05}
+          position={[0, 0.39, 0.04]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#FAF3E8" roughness={0.88} metalness={0.0} />
+          <meshPhysicalMaterial
+            color="#F4ECE1"
+            bumpMap={linenBump ?? undefined}
+            bumpScale={0.01}
+            roughness={0.86}
+          />
         </RoundedBox>
 
-        {/* Soft Dusty-Lavender Draped Duvet */}
-        <mesh position={[0, 0.46, 0.34]} geometry={duvetGeo} castShadow receiveShadow>
-          <meshStandardMaterial
-            map={fabricTexture ?? undefined}
-            bumpMap={fabricTexture ?? undefined}
-            bumpScale={0.014}
-            color="#8573B3"
-            roughness={0.9}
-            metalness={0.02}
+        {/* Draped Muted Lavender-Plum Linen Duvet */}
+        <mesh position={[0, 0.44, 0.34]} geometry={duvetGeo} castShadow receiveShadow>
+          <meshPhysicalMaterial
+            color="#695882"
+            bumpMap={linenBump ?? undefined}
+            bumpScale={0.018}
+            roughness={0.88}
+            sheen={0.45}
+            sheenColor="#C5B8DF"
           />
         </mesh>
 
-        {/* Dusty Pink Throw Blanket across the Foot of the Bed */}
+        {/* Folded Dusty-Burgundy Throw Blanket */}
         <RoundedBox
-          args={[1.7, 0.25, 0.62]}
-          radius={0.06}
-          smoothness={4}
-          position={[0, 0.46, 0.78]}
+          args={[1.7, 0.24, 0.58]}
+          radius={0.05}
+          position={[0, 0.45, 0.78]}
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial
-            map={fabricTexture ?? undefined}
-            color="#E8A4C4"
-            roughness={0.92}
-            metalness={0.02}
+          <meshPhysicalMaterial
+            color="#8B4A5E"
+            bumpMap={linenBump ?? undefined}
+            bumpScale={0.016}
+            roughness={0.9}
+            sheen={0.4}
+            sheenColor="#E6B2C2"
           />
         </RoundedBox>
 
-        {/* 4 Sculpted Pillows */}
+        {/* 4 Layered Pillows */}
         {[-0.42, 0.42].map((x, idx) => (
           <group key={idx}>
             <mesh
-              position={[x, 0.6, -0.78]}
-              rotation={[0.38, 0, 0]}
+              position={[x, 0.58, -0.78]}
+              rotation={[0.42, 0, 0]}
               geometry={pillowBackGeo}
               castShadow
             >
-              <meshStandardMaterial color="#FAF3E8" roughness={0.85} />
+              <meshPhysicalMaterial color="#F4ECE1" bumpMap={linenBump ?? undefined} bumpScale={0.012} roughness={0.86} />
             </mesh>
             <mesh
-              position={[x * 0.92, 0.58, -0.52]}
-              rotation={[0.25, 0, 0]}
+              position={[x * 0.9, 0.56, -0.52]}
+              rotation={[0.26, 0, 0]}
               geometry={pillowFrontGeo}
               castShadow
             >
-              <meshStandardMaterial color={idx === 0 ? "#F0A6CA" : "#B8A9E8"} roughness={0.88} />
+              <meshPhysicalMaterial
+                color={idx === 0 ? "#D69AA9" : "#9E8FB8"}
+                bumpMap={linenBump ?? undefined}
+                bumpScale={0.012}
+                roughness={0.88}
+              />
             </mesh>
           </group>
         ))}
 
-        {/* Stylish Walnut Nightstand + Warm Table Lamp (Right of Bed) */}
-        <group position={[1.28, 0, -0.82]}>
-          <RoundedBox args={[0.52, 0.48, 0.48]} radius={0.03} position={[0, 0.24, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#4E362C" roughness={0.55} />
+        {/* Mid-Century Walnut Nightstand + Turned Ceramic Table Lamp */}
+        <group position={[1.32, 0, -0.82]}>
+          {[
+            [-0.2, 0, -0.18],
+            [0.2, 0, -0.18],
+            [-0.2, 0, 0.18],
+            [0.2, 0, 0.18],
+          ].map(([lx, ly, lz], i) => (
+            <mesh key={i} position={[lx, ly, lz]} geometry={bedLegGeo} castShadow>
+              <meshStandardMaterial color="#3E2820" roughness={0.48} />
+            </mesh>
+          ))}
+          <RoundedBox args={[0.52, 0.34, 0.48]} radius={0.02} position={[0, 0.31, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#4A3228" roughness={0.5} />
           </RoundedBox>
+          {/* Brass drawer pull */}
           <mesh position={[0, 0.34, 0.245]}>
-            <boxGeometry args={[0.34, 0.02, 0.02]} />
-            <meshStandardMaterial color="#FDBA74" metalness={0.4} roughness={0.3} />
+            <boxGeometry args={[0.14, 0.016, 0.015]} />
+            <meshStandardMaterial color="#C89F65" metalness={0.7} roughness={0.3} />
           </mesh>
-          {/* Warm Amber Dome Table Lamp */}
-          <mesh position={[0, 0.56, 0]} castShadow>
-            <cylinderGeometry args={[0.045, 0.07, 0.16, 14]} />
-            <meshStandardMaterial color="#3B2F4A" roughness={0.5} />
+          {/* Stacked Books on Nightstand */}
+          <mesh position={[-0.12, 0.495, 0.06]} rotation={[0, 0.15, 0]} castShadow>
+            <boxGeometry args={[0.16, 0.03, 0.21]} />
+            <meshStandardMaterial color="#262D47" roughness={0.75} />
           </mesh>
-          <mesh position={[0, 0.71, 0]}>
-            <cylinderGeometry args={[0.11, 0.17, 0.18, 22]} />
+          <mesh position={[-0.12, 0.522, 0.06]} rotation={[0, -0.08, 0]} castShadow>
+            <boxGeometry args={[0.14, 0.024, 0.19]} />
+            <meshStandardMaterial color="#8B4A5E" roughness={0.75} />
+          </mesh>
+          {/* Turned Ceramic Lamp Base + Linen Shade */}
+          <mesh position={[0.08, 0.48, -0.04]} geometry={lampBaseGeo} castShadow>
+            <meshStandardMaterial color="#E6DDD0" roughness={0.35} />
+          </mesh>
+          <mesh position={[0.08, 0.69, -0.04]} geometry={lampShadeGeo}>
             <meshStandardMaterial
-              color="#FFE4B8"
-              emissive="#FDBA74"
+              color="#FFF0D6"
+              emissive="#FFBE76"
               emissiveIntensity={0.85}
-              roughness={0.4}
+              roughness={0.6}
+              side={THREE.DoubleSide}
             />
           </mesh>
-          <pointLight position={[0, 0.78, 0.08]} intensity={1.85} distance={4.8} decay={2} color="#FDBA74" />
+          <pointLight position={[0.08, 0.72, 0.04]} intensity={2.1} distance={5.2} decay={1.9} color="#FFBE76" />
         </group>
       </group>
 
-      {/* ==================== READING & ABOUT ME NOOK (Front-Left near Window) ==================== */}
-      <group position={[-2.95, 0, 2.05]}>
-        {/* Plush Cream-Lavender Boucle Lounge Armchair */}
-        <group position={[0.25, 0, 0.15]} rotation={[0, 0.75, 0]}>
-          <RoundedBox args={[0.88, 0.32, 0.86]} radius={0.1} position={[0, 0.26, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#FAF3E8" roughness={0.92} />
+      {/* ==================== READING & ABOUT ME NOOK (Front-Left) ==================== */}
+      <group position={[-2.9, 0, 2.05]}>
+        {/* Mid-Century Curved Lounge Chair */}
+        <group position={[0.25, 0, 0.12]} rotation={[0, 0.78, 0]}>
+          {[
+            [-0.32, 0, -0.3],
+            [0.32, 0, -0.3],
+            [-0.32, 0, 0.3],
+            [0.32, 0, 0.3],
+          ].map(([lx, ly, lz], i) => (
+            <mesh key={i} position={[lx, ly, lz]} geometry={chairLegGeo} castShadow>
+              <meshStandardMaterial color="#3E2820" roughness={0.48} />
+            </mesh>
+          ))}
+          <RoundedBox args={[0.82, 0.1, 0.8]} radius={0.03} position={[0, 0.24, 0]} castShadow>
+            <meshStandardMaterial color="#4A3228" roughness={0.5} />
           </RoundedBox>
-          <RoundedBox args={[0.88, 0.52, 0.24]} radius={0.1} position={[0, 0.56, -0.32]} castShadow>
-            <meshStandardMaterial color="#E6DCF7" roughness={0.9} />
+          <RoundedBox args={[0.76, 0.18, 0.74]} radius={0.06} position={[0, 0.36, 0.02]} castShadow receiveShadow>
+            <meshPhysicalMaterial color="#EAE0D2" bumpMap={linenBump ?? undefined} bumpScale={0.015} roughness={0.9} sheen={0.3} />
           </RoundedBox>
-          {[-0.38, 0.38].map((x) => (
-            <RoundedBox key={x} args={[0.16, 0.34, 0.72]} radius={0.07} position={[x, 0.42, -0.02]} castShadow>
-              <meshStandardMaterial color="#E6DCF7" roughness={0.9} />
+          <RoundedBox args={[0.78, 0.46, 0.18]} radius={0.07} position={[0, 0.58, -0.3]} rotation={[-0.12, 0, 0]} castShadow>
+            <meshPhysicalMaterial color="#EAE0D2" bumpMap={linenBump ?? undefined} bumpScale={0.015} roughness={0.9} sheen={0.3} />
+          </RoundedBox>
+          {[-0.36, 0.36].map((ax) => (
+            <RoundedBox key={ax} args={[0.12, 0.24, 0.66]} radius={0.05} position={[ax, 0.44, -0.02]} castShadow>
+              <meshPhysicalMaterial color="#EAE0D2" bumpMap={linenBump ?? undefined} bumpScale={0.015} roughness={0.9} />
             </RoundedBox>
           ))}
-          {/* Pink Accent Cushion */}
-          <RoundedBox args={[0.38, 0.34, 0.14]} radius={0.06} position={[0, 0.5, -0.14]} rotation={[-0.2, 0, 0]} castShadow>
-            <meshStandardMaterial color="#F0A6CA" roughness={0.88} />
+          {/* Dusty Rose Accent Cushion */}
+          <RoundedBox args={[0.36, 0.3, 0.12]} radius={0.05} position={[0, 0.52, -0.14]} rotation={[-0.22, 0, 0]} castShadow>
+            <meshPhysicalMaterial color="#8B4A5E" bumpMap={linenBump ?? undefined} bumpScale={0.015} roughness={0.88} />
           </RoundedBox>
         </group>
 
-        {/* Tall Arched Brass & Warm Shade Floor Lamp */}
-        <group position={[-0.45, 0, -0.45]}>
+        {/* Arched Brass Floor Lamp */}
+        <group position={[-0.48, 0, -0.45]}>
           <mesh position={[0, 0.02, 0]} castShadow>
-            <cylinderGeometry args={[0.18, 0.2, 0.04, 20]} />
-            <meshStandardMaterial color="#4E362C" roughness={0.45} />
+            <cylinderGeometry args={[0.17, 0.19, 0.04, 24]} />
+            <meshStandardMaterial color="#3B2B25" roughness={0.45} />
           </mesh>
-          <mesh position={[0, 0.9, 0]} castShadow>
-            <cylinderGeometry args={[0.02, 0.025, 1.76, 12]} />
-            <meshStandardMaterial color="#D9A86C" metalness={0.55} roughness={0.35} />
+          <mesh geometry={floorLampArmGeo} castShadow>
+            <meshStandardMaterial color="#C89F65" metalness={0.72} roughness={0.28} />
           </mesh>
-          <mesh position={[0.12, 1.72, 0.06]}>
-            <cylinderGeometry args={[0.14, 0.22, 0.24, 24]} />
+          <mesh position={[0.28, 1.66, 0.18]} geometry={lampShadeGeo}>
             <meshStandardMaterial
-              color="#FFF0D4"
-              emissive="#FDBA74"
-              emissiveIntensity={0.75}
-              roughness={0.45}
+              color="#FFF0D6"
+              emissive="#FFBE76"
+              emissiveIntensity={0.8}
+              roughness={0.55}
+              side={THREE.DoubleSide}
             />
           </mesh>
-          <pointLight position={[0.12, 1.62, 0.06]} intensity={1.6} distance={4.5} decay={2} color="#FDBA74" />
+          <pointLight position={[0.28, 1.58, 0.18]} intensity={1.75} distance={4.8} decay={2} color="#FFBE76" />
         </group>
 
-        {/* Interactive Framed "About Bhoomika" Display Easel */}
+        {/* Framed "About Bhoomika" Gallery Display Easel */}
         <group
-          position={[0.72, 0.75, 0.78]}
+          position={[0.72, 0.78, 0.78]}
           rotation={[0, 0.9, 0]}
           onClick={(e) => {
             e.stopPropagation();
@@ -315,29 +445,24 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
             document.body.style.cursor = "auto";
           }}
         >
-          {/* Wooden Display Easel Stand */}
-          <mesh position={[0, -0.35, -0.06]} rotation={[0.14, 0, 0]} castShadow>
-            <boxGeometry args={[0.06, 0.85, 0.05]} />
-            <meshStandardMaterial color="#4E362C" roughness={0.55} />
+          <mesh position={[0, -0.38, -0.06]} rotation={[0.14, 0, 0]} castShadow>
+            <boxGeometry args={[0.05, 0.88, 0.045]} />
+            <meshStandardMaterial color="#4A3228" roughness={0.52} />
           </mesh>
-          <RoundedBox args={[0.74, 0.92, 0.045]} radius={0.015} castShadow>
+          <RoundedBox args={[0.72, 0.9, 0.04]} radius={0.01} castShadow>
             <meshStandardMaterial
-              color="#5C4033"
+              color="#4A3228"
               emissive={hoveredAbout ? "#F0A6CA" : "#000000"}
-              emissiveIntensity={0.28}
-              roughness={0.5}
+              emissiveIntensity={0.25}
+              roughness={0.45}
             />
           </RoundedBox>
-          <mesh position={[0, 0, 0.026]}>
+          <mesh position={[0, 0, 0.023]}>
             <planeGeometry args={[0.64, 0.82]} />
-            {aboutPosterTexture ? (
-              <meshBasicMaterial map={aboutPosterTexture} />
-            ) : (
-              <meshBasicMaterial color="#1E1933" />
-            )}
+            <meshBasicMaterial map={aboutPosterTexture ?? undefined} />
           </mesh>
           {hoveredAbout && (
-            <Html position={[0, 0.62, 0]} center distanceFactor={5}>
+            <Html position={[0, 0.6, 0]} center distanceFactor={5}>
               <div className="pointer-events-none whitespace-nowrap rounded-full border border-[#F0A6CA]/65 bg-[#0F1629]/95 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FAF3E8]">
                 Reading Corner · About Me
               </div>
@@ -346,15 +471,20 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
         </group>
       </group>
 
-      {/* ==================== COCO'S PLUSH PET BED (On the Warm Center Rug) ==================== */}
-      <group position={[-0.45, 0.01, 0.55]}>
-        <mesh position={[0, 0.045, 0]} receiveShadow castShadow>
-          <cylinderGeometry args={[0.42, 0.46, 0.08, 32]} />
-          <meshStandardMaterial color="#F0A6CA" roughness={0.9} />
+      {/* ==================== COCO'S PLUSH BOLSTER PET BED ==================== */}
+      <group position={[-0.45, 0.006, 0.55]}>
+        <mesh geometry={dogBedGeo} castShadow receiveShadow>
+          <meshPhysicalMaterial
+            color="#8B4A5E"
+            bumpMap={linenBump ?? undefined}
+            bumpScale={0.015}
+            roughness={0.9}
+            sheen={0.35}
+          />
         </mesh>
-        <mesh position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.37, 0.065, 14, 32]} />
-          <meshStandardMaterial color="#FAF3E8" roughness={0.92} />
+        <mesh position={[0, 0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[0.29, 0.29, 0.03, 28]} />
+          <meshPhysicalMaterial color="#EAE0D2" bumpMap={linenBump ?? undefined} bumpScale={0.015} roughness={0.92} />
         </mesh>
       </group>
     </group>
