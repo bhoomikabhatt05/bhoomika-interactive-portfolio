@@ -103,10 +103,9 @@ export default function NavigationConsole({
 
   return (
     <group>
-      {/* Right-Center Illuminated Comms Control Deck (Contact — like Image 3) */}
+      {/* Center-Front Illuminated Comms Console (Contact) */}
       <group
-        position={[1.05, 0.87, -0.35]}
-        rotation={[0, -0.15, 0]}
+        position={[0.1, 0, 0.95]}
         onClick={(e) => {
           e.stopPropagation();
           onSelectPanel("contact");
@@ -122,27 +121,24 @@ export default function NavigationConsole({
           document.body.style.cursor = "auto";
         }}
       >
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[1.2, 0.14, 0.5]} />
-          <meshStandardMaterial
-            color="#CBD5E1"
-            emissive={hovered ? "#00E5FF" : "#000000"}
-            emissiveIntensity={hovered ? 0.2 : 0}
-            metalness={0.4}
-            roughness={0.3}
-          />
+        <mesh position={[0, 0.36, 0]}>
+          <cylinderGeometry args={[0.32, 0.44, 0.72, 24]} />
+          <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.3} />
         </mesh>
-        {/* Glowing Amber & Cyan Telemetry Panels */}
-        <mesh position={[-0.3, 0.16, 0]} rotation={[-0.2, 0, 0]}>
-          <boxGeometry args={[0.42, 0.04, 0.28]} />
+        <mesh position={[0, 0.75, 0.03]} rotation={[0.25, 0, 0]}>
+          <boxGeometry args={[0.72, 0.06, 0.4]} />
+          <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[-0.16, 0.79, 0.03]} rotation={[0.25, 0, 0]}>
+          <boxGeometry args={[0.26, 0.02, 0.22]} />
           <meshBasicMaterial color="#FBBF24" />
         </mesh>
-        <mesh position={[0.28, 0.16, 0]} rotation={[-0.2, 0, 0]}>
-          <boxGeometry args={[0.42, 0.04, 0.28]} />
+        <mesh position={[0.16, 0.79, 0.03]} rotation={[0.25, 0, 0]}>
+          <boxGeometry args={[0.26, 0.02, 0.22]} />
           <meshBasicMaterial color="#00E5FF" />
         </mesh>
 
-        <Html position={[0, 0.5, 0]} center distanceFactor={6}>
+        <Html position={[0, 1.15, 0]} center distanceFactor={6}>
           <div
             className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] transition-all duration-200 ${
               hovered
@@ -155,18 +151,18 @@ export default function NavigationConsole({
         </Html>
       </group>
 
-      {/* Left Desk Holo-Emitter: Experience (Emerald) */}
+      {/* Left Holo-Emitter: Experience (Emerald) */}
       <HoloModule
-        position={[-2.55, 0.87, -0.5]}
+        position={[-1.55, 0.55, -1.35]}
         label="Timeline · Experience"
         color="#10B981"
         onClick={() => onSelectPanel("experience")}
         reducedMotion={reducedMotion}
       />
 
-      {/* Right Desk Holo-Emitter: Skills (Amber) */}
+      {/* Right Holo-Emitter: Skills (Amber) */}
       <HoloModule
-        position={[2.55, 0.87, -0.5]}
+        position={[1.55, 0.55, -1.35]}
         label="Matrix · Skills"
         color="#FBBF24"
         onClick={() => onSelectPanel("skills")}

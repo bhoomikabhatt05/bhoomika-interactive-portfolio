@@ -12,44 +12,36 @@ interface WorkstationProps {
 export default function Workstation({ onSelectAbout }: WorkstationProps) {
   const [hovered, setHovered] = useState(false);
 
-  // Retro-futuristic green/cyan terminal CRT texture (inspired by Image 3)
-  const crtTexture = useMemo(() => {
+  const screenTexture = useMemo(() => {
     if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
     canvas.width = 512;
-    canvas.height = 384;
+    canvas.height = 320;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    ctx.fillStyle = "#031412";
-    ctx.fillRect(0, 0, 512, 384);
+    ctx.fillStyle = "#061428";
+    ctx.fillRect(0, 0, 512, 320);
 
-    // Subtle CRT scanlines
-    ctx.fillStyle = "rgba(0, 255, 180, 0.05)";
-    for (let y = 0; y < 384; y += 6) {
-      ctx.fillRect(0, y, 512, 2);
-    }
-
-    ctx.strokeStyle = "#10B981";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(18, 18, 476, 348);
-
-    ctx.fillStyle = "#34D399";
-    ctx.font = "bold 20px monospace";
-    ctx.fillText("BHOOMIKA_OS // v2.6", 38, 62);
+    ctx.strokeStyle = "#38BDF8";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, 488, 296);
 
     ctx.fillStyle = "#00E5FF";
-    ctx.font = "16px monospace";
-    const lines = [
-      "> ROLE: iOS & UI/UX ENGINEER",
-      "> STACK: SWIFT · SWIFTUI · CORE ML",
-      "> UNIV: GRAPHIC ERA UNIVERSITY",
-      "> STATUS: READY FOR MISSIONS",
+    ctx.font = "bold 20px monospace";
+    ctx.fillText("BHOOMIKA BHATT // iOS & UI/UX", 30, 54);
+
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "15px monospace";
+    [
+      "> Swift · SwiftUI · UIKit · Core ML",
+      "> Graphic Era University, Dehradun",
+      "> Infosys Mysuru · Apple iOS Centre",
       "",
-      "[ CLICK MONITOR: ABOUT ME ]",
-    ];
-    lines.forEach((line, idx) => {
-      ctx.fillText(line, 38, 118 + idx * 36);
+      "[ CLICK WORKSTATION: ABOUT ME ]",
+    ].forEach((line, idx) => {
+      ctx.fillStyle = idx === 4 ? "#34D399" : "#CBD5E1";
+      ctx.fillText(line, 30, 106 + idx * 36);
     });
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -59,40 +51,17 @@ export default function Workstation({ onSelectAbout }: WorkstationProps) {
 
   useEffect(() => {
     return () => {
-      crtTexture?.dispose();
+      screenTexture?.dispose();
       document.body.style.cursor = "auto";
     };
-  }, [crtTexture]);
-
-  const ledColors = ["#EF4444", "#F59E0B", "#10B981", "#00E5FF", "#FF4FD8", "#38BDF8"];
+  }, [screenTexture]);
 
   return (
     <group>
-      {/* Full Foreground Command Desk spanning across the observatory */}
-      <group position={[0, 0, -0.35]}>
-        {/* Main Desk Slab */}
-        <mesh position={[0, 0.82, 0]}>
-          <boxGeometry args={[6.4, 0.1, 1.55]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.65} roughness={0.3} />
-        </mesh>
-        {/* Glowing Cyan Desk Front Trim */}
-        <mesh position={[0, 0.78, 0.78]}>
-          <boxGeometry args={[6.36, 0.025, 0.02]} />
-          <meshBasicMaterial color="#00E5FF" />
-        </mesh>
-        {/* Desk Legs / Pedestals */}
-        {[-2.8, 2.8].map((x) => (
-          <mesh key={x} position={[x, 0.4, 0]}>
-            <boxGeometry args={[0.25, 0.8, 1.3]} />
-            <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.4} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Interactive Retro-Futuristic Terminal Monitor + Keyboard (About Me) */}
+      {/* Right-Side Curved Dual-Monitor Workstation (Image 1) */}
       <group
-        position={[-1.15, 0.87, -0.45]}
-        rotation={[0, 0.18, 0]}
+        position={[2.45, 0, -0.2]}
+        rotation={[0, -0.35, 0]}
         onClick={(e) => {
           e.stopPropagation();
           onSelectAbout();
@@ -108,73 +77,71 @@ export default function Workstation({ onSelectAbout }: WorkstationProps) {
           document.body.style.cursor = "auto";
         }}
       >
-        {/* Console Base with Glowing Colorful LED Buttons */}
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[1.15, 0.16, 0.68]} />
-          <meshStandardMaterial color="#CBD5E1" roughness={0.35} metalness={0.35} />
+        {/* Sleek Desk */}
+        <mesh position={[0, 0.78, 0]}>
+          <boxGeometry args={[2.1, 0.08, 0.92]} />
+          <meshStandardMaterial color="#334155" metalness={0.55} roughness={0.32} />
         </mesh>
-        {ledColors.map((c, idx) => (
-          <mesh key={idx} position={[-0.38 + idx * 0.15, 0.11, 0.345]}>
-            <sphereGeometry args={[0.028, 12, 12]} />
-            <meshBasicMaterial color={c} />
+        <mesh position={[0, 0.74, 0.46]}>
+          <boxGeometry args={[2.06, 0.02, 0.02]} />
+          <meshBasicMaterial color={hovered ? "#F472B6" : "#38BDF8"} />
+        </mesh>
+        {[-0.9, 0.9].map((x) => (
+          <mesh key={x} position={[x, 0.38, 0]}>
+            <boxGeometry args={[0.08, 0.76, 0.72]} />
+            <meshStandardMaterial color="#1E293B" metalness={0.6} roughness={0.35} />
           </mesh>
         ))}
 
-        {/* Chunky CRT Monitor Housing */}
-        <mesh position={[0, 0.56, -0.04]}>
-          <boxGeometry args={[1.05, 0.78, 0.65]} />
-          <meshStandardMaterial
-            color="#E2E8F0"
-            emissive={hovered ? "#00E5FF" : "#000000"}
-            emissiveIntensity={hovered ? 0.15 : 0}
-            roughness={0.32}
-            metalness={0.25}
-          />
+        {/* Primary Monitor */}
+        <mesh position={[-0.25, 1.18, -0.18]}>
+          <boxGeometry args={[1.05, 0.62, 0.04]} />
+          <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.3} />
         </mesh>
-        {/* Dark Screen Bezel */}
-        <mesh position={[0, 0.56, 0.29]}>
-          <boxGeometry args={[0.92, 0.64, 0.03]} />
-          <meshStandardMaterial color="#0F172A" roughness={0.2} metalness={0.6} />
-        </mesh>
-        {/* Glowing CRT Screen */}
-        <mesh position={[0, 0.56, 0.31]}>
-          <planeGeometry args={[0.84, 0.56]} />
-          {crtTexture ? (
-            <meshBasicMaterial map={crtTexture} />
+        <mesh position={[-0.25, 1.18, -0.155]}>
+          <planeGeometry args={[0.98, 0.55]} />
+          {screenTexture ? (
+            <meshBasicMaterial map={screenTexture} />
           ) : (
-            <meshBasicMaterial color="#064E3B" />
+            <meshBasicMaterial color="#0EA5E9" />
           )}
         </mesh>
 
-        {/* Mechanical Keyboard on Desk */}
-        <group position={[0.1, 0.03, 0.55]}>
-          <mesh>
-            <boxGeometry args={[0.95, 0.05, 0.34]} />
-            <meshStandardMaterial color="#94A3B8" roughness={0.4} metalness={0.3} />
-          </mesh>
-          {[-0.08, 0, 0.08].map((zOff, row) => (
-            <mesh key={row} position={[0, 0.03, zOff]}>
-              <boxGeometry args={[0.84, 0.02, 0.055]} />
-              <meshStandardMaterial color="#E2E8F0" roughness={0.5} />
-            </mesh>
-          ))}
-        </group>
-
-        {/* Mouse */}
-        <mesh position={[0.75, 0.03, 0.55]}>
-          <capsuleGeometry args={[0.055, 0.06, 8, 12]} />
-          <meshStandardMaterial color="#CBD5E1" roughness={0.3} />
+        {/* Secondary Vertical/Angled Monitor */}
+        <mesh position={[0.56, 1.16, -0.08]} rotation={[0, -0.35, 0]}>
+          <boxGeometry args={[0.56, 0.56, 0.04]} />
+          <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.55, 1.16, -0.055]} rotation={[0, -0.35, 0]}>
+          <planeGeometry args={[0.5, 0.5]} />
+          <meshBasicMaterial color="#1D4ED8" />
         </mesh>
 
-        <Html position={[0, 1.15, 0]} center distanceFactor={6}>
+        {/* Ergonomic Chair */}
+        <group position={[-0.1, 0, 0.72]} rotation={[0, -0.25, 0]}>
+          <mesh position={[0, 0.44, 0]}>
+            <boxGeometry args={[0.52, 0.09, 0.48]} />
+            <meshStandardMaterial color="#1E293B" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.88, 0.2]} rotation={[0.12, 0, 0]}>
+            <boxGeometry args={[0.48, 0.8, 0.09]} />
+            <meshStandardMaterial color="#1E293B" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.22, 0]}>
+            <cylinderGeometry args={[0.045, 0.045, 0.4, 12]} />
+            <meshStandardMaterial color="#94A3B8" metalness={0.8} roughness={0.2} />
+          </mesh>
+        </group>
+
+        <Html position={[0, 1.72, -0.1]} center distanceFactor={6}>
           <div
             className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] transition-all duration-200 ${
               hovered
-                ? "border-[#00E5FF] bg-[#00E5FF] text-[#060914] shadow-[0_0_24px_rgba(0,229,255,0.65)]"
+                ? "border-[#00E5FF] bg-[#00E5FF] text-[#060914]"
                 : "border-[#00E5FF]/40 bg-[#060914]/90 text-[#F1F5F9]"
             }`}
           >
-            Terminal · About Me
+            Workstation · About Me
           </div>
         </Html>
       </group>

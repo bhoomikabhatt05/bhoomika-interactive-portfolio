@@ -14,8 +14,9 @@ interface ProjectObjectsProps {
 }
 
 const PROJECT_POSITIONS: Record<string, [number, number, number]> = {
-  "b-easy": [0.6, 2.1, -2.1],
-  safeher: [1.75, 1.9, -2.0],
+  "b-easy": [-0.45, 2.05, -2.0],
+  safeher: [0.55, 2.15, -2.0],
+  lumacare: [1.55, 1.95, -2.0],
 };
 
 function ProjectArtifact({
@@ -138,7 +139,7 @@ function ProjectArtifact({
             <meshBasicMaterial color="#00E5FF" wireframe transparent opacity={0.45} />
           </mesh>
         </group>
-      ) : (
+      ) : project.id === "safeher" ? (
         <group>
           {/* Wireframe-Caged Neon Crystal */}
           <mesh>
@@ -154,6 +155,24 @@ function ProjectArtifact({
           <mesh ref={wireRef}>
             <icosahedronGeometry args={[0.46, 0]} />
             <meshBasicMaterial color="#00E5FF" wireframe transparent opacity={0.65} />
+          </mesh>
+        </group>
+      ) : (
+        <group>
+          {/* Emerald Wellbeing Orb for LumaCare */}
+          <mesh>
+            <sphereGeometry args={[0.28, 28, 28]} />
+            <meshStandardMaterial
+              color="#10B981"
+              emissive="#10B981"
+              emissiveIntensity={active ? 0.85 : 0.4}
+              roughness={0.2}
+              metalness={0.35}
+            />
+          </mesh>
+          <mesh ref={wireRef}>
+            <torusGeometry args={[0.42, 0.018, 12, 40]} />
+            <meshBasicMaterial color="#34D399" />
           </mesh>
         </group>
       )}

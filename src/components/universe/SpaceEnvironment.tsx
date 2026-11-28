@@ -119,13 +119,13 @@ export default function SpaceEnvironment({
       <color attach="background" args={["#040714"]} />
       <fog attach="fog" args={["#050816", 9, 26]} />
 
-      {/* Cinematic cyan + magenta + warm console lighting */}
-      <hemisphereLight args={["#38BDF8", "#1E1B4B", 0.75]} />
-      <directionalLight position={[2, 6, 5]} intensity={1.15} color="#E0F2FE" />
-      <pointLight position={[-3.2, 2.6, 1.2]} intensity={3.2} distance={12} color="#00E5FF" />
-      <pointLight position={[3.2, 2.6, 1.2]} intensity={3.0} distance={12} color="#FF4FD8" />
-      <pointLight position={[0, 2.2, -3.2]} intensity={3.5} distance={14} color="#A855F7" />
-      <pointLight position={[0, 1.5, 1.5]} intensity={1.8} distance={8} color="#38BDF8" />
+      {/* Well-lit cabin + dramatic cyan/magenta/amber lighting */}
+      <hemisphereLight args={["#93C5FD", "#1E293B", 1.45]} />
+      <directionalLight position={[2, 6, 5]} intensity={1.65} color="#F8FAFC" />
+      <pointLight position={[-3.0, 2.4, 1.4]} intensity={4.0} distance={14} color="#00E5FF" />
+      <pointLight position={[3.0, 2.4, 1.4]} intensity={4.0} distance={14} color="#FF4FD8" />
+      <pointLight position={[0, 2.2, -2.6]} intensity={4.5} distance={14} color="#A855F7" />
+      <pointLight position={[0, 1.6, 1.6]} intensity={2.4} distance={10} color="#E0F2FE" />
 
       {/* Swirling Galaxy Backdrop behind the Porthole */}
       <mesh ref={galaxyRef} position={[0, 2.0, -7.8]}>
