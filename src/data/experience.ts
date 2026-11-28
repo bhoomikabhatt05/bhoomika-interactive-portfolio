@@ -8,20 +8,20 @@ export interface ExperienceItem {
 
 export const experiences: ExperienceItem[] = [
   {
-    company: "INFOSYS LIMITED, MYSURU",
+    company: "INFOSYS LIMITED",
     role: "iOS Developer Intern",
-    location: "Mysuru, India",
-    period: "June 2026 – July 2026",
+    location: "Mysuru",
+    period: "June 2026 – Present",
     description: [
-      "Developed a role-based Fleet Management System using SwiftUI, MVVM, Supabase, and Agile Scrum practices.",
+      "Developed a role-based Fleet Management System using SwiftUI, MVVM, Supabase, and Agile Scrum practices, supporting fleet operations, driver management, trip monitoring, and real-time fleet visibility.",
       "Collaborated in Scrum sprints using Jira to implement geofencing, real-time tracking, and maintenance management features.",
     ],
   },
   {
-    company: "iOS DEVELOPMENT CENTRE — APPLE & INFOSYS",
-    role: "iOS Developer Trainee",
+    company: "APPLE & INFOSYS DEVELOPMENT CENTRE",
+    role: "iOS Development Program",
     location: null,
-    period: "Aug 2025 – May 2026",
+    period: "August 2025 – Present",
     description: [
       "Selected among 100 students from more than 1,100 applicants for an intensive iOS application development and product innovation program.",
       "Developed an offline-first inventory and billing application for small retailers using Swift and Core ML.",

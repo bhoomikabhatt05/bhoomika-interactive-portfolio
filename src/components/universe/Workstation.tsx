@@ -187,7 +187,7 @@ export default function Workstation({
     <group>
       {/* ==================== DEVELOPER WORKSTATION (Right Side) ==================== */}
       <group position={[2.65, 0, -0.55]} rotation={[0, -Math.PI / 2, 0]}>
-        {/* Main Beveled Desk Tabletop */}
+        {/* Warm Walnut Wood Desk Tabletop */}
         <RoundedBox
           args={[2.75, 0.07, 1.05]}
           radius={0.025}
@@ -196,13 +196,13 @@ export default function Workstation({
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#232742" roughness={0.35} metalness={0.4} />
+          <meshStandardMaterial color="#5C4033" roughness={0.48} metalness={0.08} />
         </RoundedBox>
 
-        {/* Subtle Cyan Under-Desk Ambient Light */}
+        {/* Warm Amber Under-Desk Glow */}
         <mesh position={[0, 0.72, -0.45]}>
           <boxGeometry args={[2.5, 0.015, 0.015]} />
-          <meshBasicMaterial color="#38BDF8" />
+          <meshBasicMaterial color="#FDBA74" />
         </mesh>
 
         {/* Left & Right Drawer Pedestals */}
@@ -213,7 +213,7 @@ export default function Workstation({
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#1B1E36" roughness={0.5} metalness={0.25} />
+          <meshStandardMaterial color="#3E2C27" roughness={0.55} metalness={0.08} />
         </RoundedBox>
         <RoundedBox
           args={[0.48, 0.73, 0.88]}
@@ -222,8 +222,18 @@ export default function Workstation({
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color="#1B1E36" roughness={0.5} metalness={0.25} />
+          <meshStandardMaterial color="#3E2C27" roughness={0.55} metalness={0.08} />
         </RoundedBox>
+
+        {/* Cozy Coffee Mug & Headphones on Desk */}
+        <mesh position={[-0.78, 0.84, 0.18]} castShadow>
+          <cylinderGeometry args={[0.042, 0.038, 0.095, 16]} />
+          <meshStandardMaterial color="#FAF3E8" roughness={0.4} />
+        </mesh>
+        <mesh position={[-0.75, 0.86, -0.2]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.08, 0.015, 10, 24, Math.PI]} />
+          <meshStandardMaterial color="#F0A6CA" roughness={0.5} />
+        </mesh>
 
         {/* Desk Mat */}
         <RoundedBox args={[0.92, 0.008, 0.42]} radius={0.004} position={[-0.08, 0.8, 0.16]}>

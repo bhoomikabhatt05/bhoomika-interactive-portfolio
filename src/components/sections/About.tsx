@@ -2,8 +2,7 @@
 
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
-import { Smartphone, Code2, Binary, Database, Palette, ArrowDownRight } from "lucide-react";
-import { siteConfig } from "@/data/siteConfig";
+import { Smartphone, Code2, Binary, Database, Palette } from "lucide-react";
 
 const focusAreas = [
   {
@@ -73,31 +72,17 @@ export default function About() {
               <p className="lede mt-6 text-base sm:text-lg">
                 I enjoy the complete path from an ambiguous requirement to practical,
                 working software—clarifying the problem, designing the interaction,
-                implementing it carefully, and refining edge cases. I&apos;m currently
-                studying at{" "}
+                implementing it carefully, and refining edge cases. I&apos;m pursuing
+                my{" "}
+                <span className="text-text-primary font-normal">
+                  B.Tech in Computer Science and Engineering
+                </span>{" "}
+                at{" "}
                 <span className="text-text-primary font-normal">
                   Graphic Era University, Dehradun
-                </span>
-                .
+                </span>{" "}
+                (Expected graduation: 2027).
               </p>
-            </Reveal>
-
-            <Reveal delay={200}>
-              <a
-                href={siteConfig.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/link inline-flex items-center gap-2 mt-8 text-sm font-mono tracking-[0.1em] uppercase text-nebula-lilac"
-              >
-                <span className="relative">
-                  Download resume
-                  <span className="absolute -bottom-1 left-0 h-px w-full bg-nebula-lilac/30 transition-colors duration-300 group-hover/link:bg-nebula-lilac" />
-                </span>
-                <ArrowDownRight
-                  size={15}
-                  className="transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:translate-y-0.5"
-                />
-              </a>
             </Reveal>
           </div>
 

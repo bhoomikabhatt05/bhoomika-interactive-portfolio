@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowUpRight, FileDown } from "lucide-react";
-import { GithubIcon, LinkedinIcon, } from "@/components/icons";
-import { Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Reveal from "@/components/Reveal";
 import { siteConfig } from "@/data/siteConfig";
 
@@ -27,13 +26,6 @@ const channels = [
     href: siteConfig.linkedinUrl,
     external: true,
     Icon: LinkedinIcon,
-  },
-  {
-    label: "Resume",
-    value: "PDF",
-    href: siteConfig.resumeUrl,
-    external: true,
-    Icon: FileDown,
   },
 ];
 

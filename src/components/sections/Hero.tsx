@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, Variants, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, FileDown } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 
 const containerVariants: Variants = {
@@ -124,10 +124,6 @@ export default function Hero() {
                 <a href="#projects" className="btn-primary group">
                   <span>View my work</span>
                   <ArrowDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
-                </a>
-                <a href={siteConfig.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost group">
-                  <FileDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
-                  <span>Resume</span>
                 </a>
                 <a href="#contact" className="btn-ghost">
                   <span>Get in touch</span>

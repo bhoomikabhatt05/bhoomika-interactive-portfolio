@@ -17,7 +17,7 @@ export default function SpaceEnvironment({
 }: SpaceEnvironmentProps) {
   const starsRef = useRef<THREE.Points>(null);
 
-  const starCount = isTablet ? 320 : 640;
+  const starCount = isTablet ? 300 : 600;
   const starPositions = useMemo(() => {
     const pos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
@@ -39,38 +39,38 @@ export default function SpaceEnvironment({
 
   return (
     <group>
-      <color attach="background" args={["#060712"]} />
-      <fog attach="fog" args={["#090B1A", 11, 28]} />
+      <color attach="background" args={["#0B1020"]} />
+      <fog attach="fog" args={["#10172E", 12, 30]} />
 
-      {/* Realistic Interior & Window PBR Reflections */}
+      {/* Warm Anime-Night Interior Reflections */}
       <Environment resolution={256}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
           <Lightformer
             form="circle"
-            intensity={2.4}
-            color="#A855F7"
+            intensity={1.8}
+            color="#B8A9E8"
             scale={[5, 5, 1]}
             position={[0, 4, -0.5]}
           />
           <Lightformer
             form="rect"
-            intensity={3.0}
-            color="#38BDF8"
+            intensity={2.4}
+            color="#93C5FD"
             scale={[7, 3.5, 1]}
-            position={[0, 1.6, -5]}
+            position={[0, 1.8, -5]}
           />
           <Lightformer
             form="rect"
-            intensity={1.6}
-            color="#F472B6"
+            intensity={1.8}
+            color="#FDBA74"
             scale={[4, 2.2, 1]}
             position={[-4, 1.2, 0]}
             rotation={[0, Math.PI / 2, 0]}
           />
           <Lightformer
             form="rect"
-            intensity={1.6}
-            color="#60A5FA"
+            intensity={1.4}
+            color="#F0A6CA"
             scale={[4, 2.2, 1]}
             position={[4, 1.2, 0]}
             rotation={[0, -Math.PI / 2, 0]}
@@ -78,104 +78,86 @@ export default function SpaceEnvironment({
         </group>
       </Environment>
 
-      {/* Multi-layered Architectural Lighting */}
-      <hemisphereLight args={["#C4B5FD", "#1A1B32", 0.72]} />
+      {/* Balanced Warm Anime Night-Room Lighting */}
+      <hemisphereLight args={["#D8CFF5", "#241D36", 0.85]} />
 
-      {/* Cool electric-blue galaxy light entering through panoramic window */}
+      {/* Cool moonlight / galaxy glow entering through the night window */}
       <directionalLight
         position={[0, 3.4, -4.6]}
-        intensity={1.55}
-        color="#7DD3FC"
+        intensity={1.35}
+        color="#A5C8FF"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-bias={-0.0005}
       />
 
-      {/* Diffused violet-purple light from recessed ceiling galaxy */}
+      {/* Soft lavender overhead fill */}
       <pointLight
-        position={[0, 3.65, -0.4]}
-        intensity={3.0}
-        distance={11}
+        position={[0, 3.6, -0.4]}
+        intensity={2.4}
+        distance={12}
         decay={1.8}
-        color="#A855F7"
+        color="#B8A9E8"
       />
 
-      {/* Soft magenta accent around bed */}
+      {/* Warm peach/amber interior fill so wood & fabric feel cozy */}
       <pointLight
-        position={[-2.6, 1.6, 0.2]}
-        intensity={2.2}
-        distance={7.5}
-        decay={2}
-        color="#F472B6"
-      />
-
-      {/* Crisp cyan-blue accent at workstation */}
-      <pointLight
-        position={[2.5, 2.0, -0.2]}
-        intensity={2.2}
-        distance={7}
-        decay={2}
-        color="#38BDF8"
-      />
-
-      {/* Balanced interior fill so architectural corners & curtains are readable */}
-      <pointLight
-        position={[0, 2.3, 2.4]}
-        intensity={1.85}
+        position={[0, 2.2, 2.3]}
+        intensity={1.9}
         distance={13}
         decay={1.5}
-        color="#A5B4FC"
+        color="#FDE2C4"
       />
 
-      {/* Deep-Space Galaxy Vista outside the panoramic window */}
+      {/* Dreamy Galaxy Night Sky outside the window */}
       <GalaxyShader
         position={[0, 2.1, -9.2]}
         args={[20, 11]}
-        intensity={1.15}
+        intensity={1.1}
         reducedMotion={reducedMotion}
       />
 
-      {/* Parallax Starfield */}
+      {/* Twinkling Starfield */}
       <points ref={starsRef}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
           size={0.045}
-          color="#E2E8F0"
+          color="#FAF3E8"
           transparent
           opacity={0.88}
           sizeAttenuation
         />
       </points>
 
-      {/* Distant Ringed Planet outside right window bay */}
-      <group position={[2.3, 2.35, -6.8]}>
+      {/* Dreamy Ringed Planet & Crescent Moon outside the window */}
+      <group position={[2.2, 2.4, -6.8]}>
         <mesh>
-          <sphereGeometry args={[0.56, 36, 36]} />
+          <sphereGeometry args={[0.52, 36, 36]} />
           <meshStandardMaterial
-            color="#3B2D6E"
-            emissive="#6D28D9"
-            emissiveIntensity={0.24}
-            roughness={0.62}
+            color="#6E5AA6"
+            emissive="#8B76C9"
+            emissiveIntensity={0.25}
+            roughness={0.65}
           />
         </mesh>
         <mesh scale={1.08}>
-          <sphereGeometry args={[0.56, 28, 28]} />
+          <sphereGeometry args={[0.52, 28, 28]} />
           <meshBasicMaterial
-            color="#38BDF8"
+            color="#F0A6CA"
             transparent
             opacity={0.14}
             side={THREE.BackSide}
           />
         </mesh>
         <mesh rotation={[Math.PI * 0.42, 0.25, 0.12]}>
-          <ringGeometry args={[0.76, 1.06, 48]} />
+          <ringGeometry args={[0.74, 1.02, 48]} />
           <meshBasicMaterial
-            color="#C084FC"
+            color="#FDBA74"
             transparent
-            opacity={0.34}
+            opacity={0.32}
             side={THREE.DoubleSide}
           />
         </mesh>

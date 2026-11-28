@@ -17,7 +17,7 @@ export default function Skills() {
 
         <div className="mt-16 md:mt-20">
           {organizedSkillGroups.map((group, i) => {
-            const colors = ["#00E5FF", "#FF4FD8", "#10B981", "#FBBF24", "#38BDF8"];
+            const colors = ["#FDBA74", "#F0A6CA", "#B8A9E8", "#FDBA74", "#F0A6CA", "#B8A9E8"];
             const color = colors[i % colors.length];
             return (
               <Reveal key={group.title} delay={i * 60}>

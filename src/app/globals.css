@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design tokens — Space-Station Observatory Palette
-   Deep Space Slate (#060914), Observatory Navy (#0D1326),
-   Electric Cyan (#00E5FF), Neon Magenta (#FF4FD8),
-   Terminal Emerald (#10B981), Solar Amber (#FBBF24).
+   Design tokens — Warm Anime-Inspired Night Bedroom Palette
+   Deep Midnight Blue (#0F1629), Muted Lavender (#B8A9E8),
+   Dusty Violet (#7A68A6), Soft Pink (#F0A6CA),
+   Warm Cream (#FAF3E8), Subtle Peach/Amber (#FDBA74).
    ============================================================ */
 @layer base {
   :root {
-    --bg-primary: #060914;
-    --bg-secondary: #0b1022;
-    --bg-tertiary: #111936;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-tertiary: #64748b;
-    --text-accent: #00e5ff;
-    --border-subtle: rgba(0, 229, 255, 0.16);
-    --border-glow: rgba(255, 79, 216, 0.4);
-    --nebula-lilac: #00e5ff;
-    --nebula-lavender: #38bdf8;
-    --nebula-violet: #10b981;
-    --nebula-pink: #ff4fd8;
+    --bg-primary: #0f1629;
+    --bg-secondary: #161f38;
+    --bg-tertiary: #1e2947;
+    --text-primary: #faf3e8;
+    --text-secondary: #c9c3d8;
+    --text-tertiary: #8d88a6;
+    --text-accent: #f0a6ca;
+    --border-subtle: rgba(250, 243, 232, 0.12);
+    --border-glow: rgba(240, 166, 202, 0.35);
+    --nebula-lilac: #b8a9e8;
+    --nebula-lavender: #f0a6ca;
+    --nebula-violet: #7a68a6;
+    --nebula-pink: #fdba74;
   }
 }
 
@@ -69,12 +69,12 @@ body {
 }
 
 ::selection {
-  background-color: #00e5ff;
-  color: #060914;
+  background-color: #f0a6ca;
+  color: #0f1629;
 }
 
 :focus-visible {
-  outline: 2px solid #00e5ff;
+  outline: 2px solid #f0a6ca;
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -84,7 +84,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(4, 7, 16, 0.78);
+  background: rgba(10, 14, 28, 0.72);
   backdrop-filter: blur(10px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -97,8 +97,8 @@ dialog::backdrop {
   z-index: 100;
   padding: 0.65rem 1rem;
   border-radius: 9999px;
-  background: #00e5ff;
-  color: #060914;
+  background: #f0a6ca;
+  color: #0f1629;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -119,12 +119,12 @@ dialog::backdrop {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #273252;
   border-radius: 9999px;
   border: 2px solid var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3b4a75;
 }
 
 /* ============================================================
@@ -140,16 +140,16 @@ dialog::backdrop {
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #00e5ff;
+    color: #fdba74;
   }
 
   .kicker::before {
     content: "";
     display: inline-block;
     width: 1.25rem;
-    height: 2px;
+    height: 1.5px;
     border-radius: 9999px;
-    background: linear-gradient(90deg, #00e5ff, #ff4fd8);
+    background: linear-gradient(90deg, #fdba74, #f0a6ca);
   }
 
   .accent-word {
@@ -157,33 +157,33 @@ dialog::backdrop {
     font-weight: 400;
     font-style: italic;
     letter-spacing: -0.01em;
-    background: linear-gradient(120deg, #00e5ff 0%, #ff4fd8 65%, #fbbf24 100%);
+    background: linear-gradient(120deg, #faf3e8 0%, #f0a6ca 55%, #fdba74 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .hairline {
-    border-color: rgba(148, 163, 184, 0.16);
+    border-color: rgba(250, 243, 232, 0.12);
   }
 
   .hairline-bg {
-    background-color: rgba(148, 163, 184, 0.16);
+    background-color: rgba(250, 243, 232, 0.12);
   }
 
   .card {
-    background: linear-gradient(180deg, rgba(17, 25, 54, 0.75) 0%, rgba(11, 16, 34, 0.9) 100%);
-    border: 1px solid rgba(0, 229, 255, 0.14);
+    background: linear-gradient(180deg, rgba(28, 37, 65, 0.78) 0%, rgba(15, 22, 41, 0.92) 100%);
+    border: 1px solid rgba(250, 243, 232, 0.12);
     border-radius: 0.875rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 0 rgba(250, 243, 232, 0.05);
   }
 
   .hud-glass {
-    background: rgba(8, 13, 28, 0.82);
+    background: rgba(15, 22, 41, 0.82);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(0, 229, 255, 0.22);
-    box-shadow: 0 18px 46px rgba(2, 5, 14, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(250, 243, 232, 0.14);
+    box-shadow: 0 16px 40px rgba(6, 9, 20, 0.55), inset 0 1px 0 rgba(250, 243, 232, 0.06);
   }
 
   .chip {
@@ -194,18 +194,18 @@ dialog::backdrop {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
-    color: #cbd5e1;
-    background: rgba(0, 229, 255, 0.07);
-    border: 1px solid rgba(0, 229, 255, 0.2);
+    color: #e2dce8;
+    background: rgba(184, 169, 232, 0.1);
+    border: 1px solid rgba(250, 243, 232, 0.14);
     border-radius: 9999px;
     white-space: nowrap;
     transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
   .chip:hover {
-    color: #ffffff;
-    border-color: rgba(255, 79, 216, 0.5);
-    background: rgba(255, 79, 216, 0.12);
+    color: #faf3e8;
+    border-color: rgba(240, 166, 202, 0.45);
+    background: rgba(240, 166, 202, 0.14);
   }
 
   .btn-primary {
@@ -220,17 +220,17 @@ dialog::backdrop {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     border-radius: 9999px;
-    color: #060914;
-    background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 50%, #ff4fd8 100%);
-    box-shadow: 0 8px 28px rgba(0, 229, 255, 0.28);
+    color: #0f1629;
+    background: linear-gradient(135deg, #faf3e8 0%, #f0a6ca 55%, #fdba74 100%);
+    box-shadow: 0 8px 26px rgba(240, 166, 202, 0.24);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease,
       filter 0.25s ease;
   }
 
   .btn-primary:hover {
     transform: translateY(-2px);
-    filter: brightness(1.08);
-    box-shadow: 0 12px 34px rgba(0, 229, 255, 0.4);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 32px rgba(240, 166, 202, 0.34);
   }
 
   .btn-ghost {
@@ -245,17 +245,17 @@ dialog::backdrop {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     border-radius: 9999px;
-    color: #f1f5f9;
-    background: rgba(17, 25, 54, 0.65);
-    border: 1px solid rgba(0, 229, 255, 0.25);
+    color: #faf3e8;
+    background: rgba(22, 31, 56, 0.72);
+    border: 1px solid rgba(250, 243, 232, 0.18);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease,
       border-color 0.25s ease;
   }
 
   .btn-ghost:hover {
     transform: translateY(-2px);
-    border-color: #ff4fd8;
-    background: rgba(255, 79, 216, 0.14);
+    border-color: #f0a6ca;
+    background: rgba(240, 166, 202, 0.12);
   }
 
   .no-scrollbar {
@@ -274,7 +274,7 @@ dialog::backdrop {
 
   .gallery-device:hover {
     transform: translateY(-10px);
-    filter: drop-shadow(0 24px 40px rgba(0, 229, 255, 0.22));
+    filter: drop-shadow(0 24px 40px rgba(240, 166, 202, 0.2));
   }
 
   .index-label {
@@ -282,7 +282,7 @@ dialog::backdrop {
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.16em;
-    color: #64748b;
+    color: #8d88a6;
   }
 
   .display {

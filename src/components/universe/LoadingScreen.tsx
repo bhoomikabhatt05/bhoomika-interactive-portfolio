@@ -9,19 +9,19 @@ export default function LoadingScreen({ onSwitchToClassic }: LoadingScreenProps)
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#060914] px-6 text-center"
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#0F1629] px-6 text-center"
     >
       <div className="relative mb-8 flex h-20 w-20 items-center justify-center">
-        <span className="absolute inset-0 rounded-full border-2 border-[#00E5FF]/20" />
-        <span className="absolute inset-2 rounded-full border-2 border-t-[#00E5FF] border-r-[#FF4FD8] border-b-[#10B981] border-l-transparent motion-safe:animate-spin" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#00E5FF] shadow-[0_0_16px_#00E5FF]" />
+        <span className="absolute inset-0 rounded-full border-2 border-[#FAF3E8]/15" />
+        <span className="absolute inset-2 rounded-full border-2 border-t-[#FDBA74] border-r-[#F0A6CA] border-b-[#B8A9E8] border-l-transparent motion-safe:animate-spin" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#FDBA74]" />
       </div>
 
-      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#00E5FF]">
-        Initializing Space Station
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#FDBA74]">
+        Entering Bhoomika&apos;s Room
       </p>
-      <p className="mt-3 max-w-sm text-sm text-[#94A3B8]">
-        Loading the 3D observatory terminal and interactive project artifacts.
+      <p className="mt-3 max-w-sm text-sm text-[#C9C3D8]">
+        Preparing the bedroom, workstation, and Coco...
       </p>
 
       <button

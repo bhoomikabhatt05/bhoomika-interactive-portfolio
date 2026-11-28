@@ -7,6 +7,7 @@ import SpaceEnvironment from "./SpaceEnvironment";
 import MainRoom from "./MainRoom";
 import BedroomArea from "./BedroomArea";
 import Workstation from "./Workstation";
+import CocoDog from "./CocoDog";
 import InteractionManager from "./InteractionManager";
 import LoadingScreen from "./LoadingScreen";
 import { PanelType, UniverseTarget } from "./types";
@@ -107,6 +108,7 @@ export default function UniverseCanvas({
             />
             <MainRoom reducedMotion={reducedMotion} />
             <BedroomArea />
+            <CocoDog reducedMotion={reducedMotion} />
             <Workstation
               onSelectPanel={onSelectPanel}
               onOpenProjects={() => {

@@ -79,14 +79,14 @@ export default function CosmicDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-2xl border border-[#00E5FF]/25 bg-[#090F22]/95 p-0 text-[#F1F5F9] shadow-[0_30px_90px_rgba(2,5,14,0.9)] backdrop-blur-2xl`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-2xl border border-[#FAF3E8]/15 bg-[#121A30]/95 p-0 text-[#FAF3E8] shadow-[0_30px_90px_rgba(6,9,20,0.85)] backdrop-blur-2xl`}
     >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#00E5FF]/15 bg-[#090F22]/95 px-6 py-5 backdrop-blur-xl sm:px-8">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#FAF3E8]/12 bg-[#121A30]/95 px-6 py-5 backdrop-blur-xl sm:px-8">
         <div>
           <span className="kicker">{kicker}</span>
           <h1
             id={titleId}
-            className="mt-2 text-2xl font-semibold tracking-tight text-[#F1F5F9] sm:text-3xl"
+            className="mt-2 text-2xl font-semibold tracking-tight text-[#FAF3E8] sm:text-3xl"
           >
             {title}
           </h1>
@@ -96,7 +96,7 @@ export default function CosmicDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label={`Close ${title}`}
-          className="rounded-full border border-[#00E5FF]/25 bg-[#111936]/80 p-2 text-[#94A3B8] transition-colors hover:border-[#FF4FD8]/60 hover:text-[#F1F5F9] cursor-pointer"
+          className="rounded-full border border-[#FAF3E8]/15 bg-[#1E2947]/80 p-2 text-[#C9C3D8] transition-colors hover:border-[#F0A6CA]/60 hover:text-[#FAF3E8] cursor-pointer"
         >
           <X size={18} />
         </button>

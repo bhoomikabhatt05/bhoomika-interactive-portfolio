@@ -93,12 +93,12 @@ export default function UniverseExperience({
       <header className="fixed top-0 left-0 right-0 z-30 px-4 py-3 sm:px-6 sm:py-4 pointer-events-none">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
           <div className="pointer-events-auto flex items-center gap-3 rounded-full hud-glass px-4 py-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#00E5FF] to-[#FF4FD8]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#F1F5F9]">
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#FAF3E8] via-[#F0A6CA] to-[#FDBA74]" />
+            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#FAF3E8]">
               {siteConfig.name}
             </span>
-            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B]">
-              · Space Observatory
+            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#8D88A6]">
+              · Personal Universe
             </span>
           </div>
 
