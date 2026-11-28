@@ -84,8 +84,8 @@ export default function UniverseCanvas({
             shadows="soft"
             dpr={isTablet ? [1, 1.35] : [1, 1.75]}
             camera={{
-              position: isTablet ? [-0.15, 1.85, 3.55] : [-0.15, 1.72, 3.5],
-              fov: isTablet ? 62 : 54,
+              position: isTablet ? [3.45, 2.35, 3.75] : [3.35, 2.2, 3.65],
+              fov: isTablet ? 60 : 52,
               near: 0.1,
               far: 60,
             }}
@@ -107,7 +107,7 @@ export default function UniverseCanvas({
               isTablet={isTablet}
             />
             <MainRoom reducedMotion={reducedMotion} />
-            <BedroomArea />
+            <BedroomArea onSelectPanel={onSelectPanel} />
             <CocoDog reducedMotion={reducedMotion} />
             <Workstation
               onSelectPanel={onSelectPanel}

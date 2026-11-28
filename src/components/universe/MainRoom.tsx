@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import GalaxyShader from "./GalaxyShader";
@@ -10,16 +11,16 @@ interface MainRoomProps {
 }
 
 function createFoldedCurtainGeometry(width: number, height: number): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(width, height, 36, 24);
+  const geo = new THREE.PlaneGeometry(width, height, 32, 24);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const normY = (y + height / 2) / height;
-    const gather = 1 - 0.14 * Math.exp(-Math.pow((normY - 0.35) * 4.5, 2));
+    const gather = 1 - 0.12 * Math.exp(-Math.pow((normY - 0.35) * 4.2, 2));
     pos.setX(i, x * gather);
     const z =
-      Math.sin((x / width) * Math.PI * 7) * 0.055 +
+      Math.sin((x / width) * Math.PI * 7) * 0.06 +
       Math.sin((x / width) * Math.PI * 3.5 + normY * 2.2) * 0.025;
     pos.setZ(i, z);
   }
@@ -28,7 +29,10 @@ function createFoldedCurtainGeometry(width: number, height: number): THREE.Buffe
 }
 
 export default function MainRoom({ reducedMotion }: MainRoomProps) {
-  // Warm natural wood plank flooring texture
+  const curtainLRef = useRef<THREE.Mesh>(null);
+  const curtainRRef = useRef<THREE.Mesh>(null);
+
+  // Warm honey-oak wood plank flooring texture
   const woodFloorTexture = useMemo(() => {
     if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
@@ -37,31 +41,35 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    ctx.fillStyle = "#3E2C27";
+    ctx.fillStyle = "#523A2E";
     ctx.fillRect(0, 0, 512, 512);
 
     const plankH = 64;
     for (let y = 0; y < 512; y += plankH) {
-      const shade = (y / plankH) % 3 === 0 ? "#47332D" : (y / plankH) % 2 === 0 ? "#3B2A25" : "#422F29";
+      const shade =
+        (y / plankH) % 3 === 0
+          ? "#5B4134"
+          : (y / plankH) % 2 === 0
+          ? "#4B352A"
+          : "#543C30";
       ctx.fillStyle = shade;
       ctx.fillRect(0, y, 512, plankH - 2);
-      // Wood grain streaks
-      ctx.fillStyle = "rgba(255, 225, 195, 0.04)";
-      for (let g = 6; g < plankH - 4; g += 9) {
+      ctx.fillStyle = "rgba(255, 232, 208, 0.05)";
+      for (let g = 7; g < plankH - 4; g += 9) {
         ctx.fillRect(0, y + g, 512, 1.5);
       }
-      ctx.fillStyle = "rgba(15, 10, 8, 0.35)";
+      ctx.fillStyle = "rgba(20, 12, 10, 0.32)";
       ctx.fillRect(0, y + plankH - 2, 512, 2);
     }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 4);
+    tex.repeat.set(4.5, 4.5);
     return tex;
   }, []);
 
-  // Soft woven area rug texture
+  // Soft round tufted cream & lavender area rug
   const rugTexture = useMemo(() => {
     if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
@@ -70,81 +78,106 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    ctx.fillStyle = "#3A3154";
+    ctx.fillStyle = "#483C66";
     ctx.fillRect(0, 0, 256, 256);
+
+    ctx.beginPath();
+    ctx.arc(128, 128, 114, 0, Math.PI * 2);
     ctx.strokeStyle = "#F0A6CA";
-    ctx.lineWidth = 6;
-    ctx.strokeRect(14, 14, 228, 228);
-    ctx.strokeStyle = "rgba(250, 243, 232, 0.25)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, 208, 208);
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(128, 128, 96, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(250, 243, 232, 0.38)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
     return tex;
   }, []);
 
-  const backWallGeo = useMemo(() => {
+  // Left Wall with LARGE Panoramic Architectural Window (x = -4.5)
+  const leftWallGeo = useMemo(() => {
     const shape = new THREE.Shape();
-    shape.moveTo(-4.6, 0);
-    shape.lineTo(4.6, 0);
-    shape.lineTo(4.6, 4.1);
-    shape.lineTo(-4.6, 4.1);
+    shape.moveTo(-4.5, 0);
+    shape.lineTo(4.5, 0);
+    shape.lineTo(4.5, 4.2);
+    shape.lineTo(-4.5, 4.2);
     shape.closePath();
 
+    // Large window opening spanning z = -1.6 to +3.2 (in wall local coords)
     const hole = new THREE.Path();
-    hole.moveTo(-2.75, 1.0);
-    hole.lineTo(2.75, 1.0);
-    hole.lineTo(2.75, 3.35);
-    hole.lineTo(-2.75, 3.35);
+    hole.moveTo(-1.8, 0.72);
+    hole.lineTo(3.1, 0.72);
+    hole.lineTo(3.1, 3.45);
+    hole.lineTo(-1.8, 3.45);
     hole.closePath();
     shape.holes.push(hole);
 
     return new THREE.ExtrudeGeometry(shape, { depth: 0.28, bevelEnabled: false });
   }, []);
 
+  // Ceiling with rectangular skylight oculus over the sleeping alcove
   const ceilingGeo = useMemo(() => {
     const shape = new THREE.Shape();
-    shape.moveTo(-4.6, -4.1);
-    shape.lineTo(4.6, -4.1);
-    shape.lineTo(4.6, 4.1);
-    shape.lineTo(-4.6, 4.1);
+    shape.moveTo(-4.5, -4.5);
+    shape.lineTo(4.5, -4.5);
+    shape.lineTo(4.5, 4.5);
+    shape.lineTo(-4.5, 4.5);
     shape.closePath();
 
+    // Skylight opening over back-left bed area
     const hole = new THREE.Path();
-    hole.absarc(0, -0.35, 2.05, 0, Math.PI * 2, true);
+    hole.moveTo(-3.4, -3.5);
+    hole.lineTo(-0.9, -3.5);
+    hole.lineTo(-0.9, -1.2);
+    hole.lineTo(-3.4, -1.2);
+    hole.closePath();
     shape.holes.push(hole);
 
     return new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false });
   }, []);
 
-  const curtainGeo = useMemo(() => createFoldedCurtainGeometry(0.95, 2.6), []);
+  const curtainGeo = useMemo(() => createFoldedCurtainGeometry(1.05, 3.1), []);
 
   useEffect(() => {
     return () => {
       woodFloorTexture?.dispose();
       rugTexture?.dispose();
-      backWallGeo.dispose();
+      leftWallGeo.dispose();
       ceilingGeo.dispose();
       curtainGeo.dispose();
     };
-  }, [woodFloorTexture, rugTexture, backWallGeo, ceilingGeo, curtainGeo]);
+  }, [woodFloorTexture, rugTexture, leftWallGeo, ceilingGeo, curtainGeo]);
+
+  useFrame((state) => {
+    if (reducedMotion) return;
+    const t = state.clock.getElapsedTime();
+    if (curtainLRef.current) {
+      curtainLRef.current.rotation.z = Math.sin(t * 0.7) * 0.014;
+    }
+    if (curtainRRef.current) {
+      curtainRRef.current.rotation.z = Math.sin(t * 0.7 + 1.1) * 0.014;
+    }
+  });
 
   return (
     <group>
-      {/* ==================== WARM WOOD FLOOR & WOVEN AREA RUG ==================== */}
+      {/* ==================== WARM WOOD FLOOR & ROUND AREA RUG ==================== */}
       <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[9.2, 8.2]} />
+        <planeGeometry args={[9.2, 9.2]} />
         <meshStandardMaterial
           map={woodFloorTexture ?? undefined}
-          roughness={0.58}
-          metalness={0.08}
+          roughness={0.55}
+          metalness={0.06}
         />
       </mesh>
 
-      {/* Cozy Woven Area Rug */}
-      <mesh position={[-0.1, 0.004, -0.8]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[3.4, 2.8]} />
+      {/* Cozy Round Tufted Area Rug */}
+      <mesh position={[-0.25, 0.005, 0.15]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[2.05, 56]} />
         <meshStandardMaterial
           map={rugTexture ?? undefined}
           roughness={0.94}
@@ -152,173 +185,159 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
         />
       </mesh>
 
-      {/* ==================== BACK WALL & NIGHT SKY WINDOW ==================== */}
-      <mesh position={[0, 0, -4.14]} geometry={backWallGeo} receiveShadow>
-        <meshStandardMaterial color="#252946" roughness={0.68} metalness={0.08} />
-      </mesh>
+      {/* ==================== LEFT WALL WITH PANORAMIC NIGHT WINDOW ==================== */}
+      <group position={[-4.5, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh position={[0, 0, -0.28]} geometry={leftWallGeo} receiveShadow>
+          <meshStandardMaterial color="#2A2545" roughness={0.68} metalness={0.06} />
+        </mesh>
 
-      {/* Warm Wall Sconces flanking the window */}
-      {[-3.65, 3.65].map((x) => (
-        <group key={x} position={[x, 2.3, -3.82]}>
-          <mesh>
-            <boxGeometry args={[0.12, 0.34, 0.06]} />
-            <meshStandardMaterial color="#4A3A32" metalness={0.3} roughness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.12, 0.035]}>
-            <boxGeometry args={[0.08, 0.06, 0.02]} />
-            <meshBasicMaterial color="#FDE68A" />
-          </mesh>
-          <pointLight position={[0, 0.18, 0.35]} intensity={1.35} distance={4.5} decay={2} color="#FDBA74" />
-        </group>
-      ))}
-
-      <group position={[0, 0, -3.9]}>
-        {/* Warm Wood Window Sill */}
-        <RoundedBox args={[5.68, 0.08, 0.42]} radius={0.02} position={[0, 0.98, 0.05]} receiveShadow>
-          <meshStandardMaterial color="#5C4033" roughness={0.52} metalness={0.08} />
+        {/* Warm Walnut Window Bench / Sill */}
+        <RoundedBox
+          args={[5.15, 0.1, 0.52]}
+          radius={0.025}
+          position={[0.65, 0.7, 0.08]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color="#614234" roughness={0.48} metalness={0.06} />
         </RoundedBox>
 
-        {/* Potted Indoor Plant on Window Sill (left-center) */}
-        <group position={[-1.55, 1.02, 0.1]}>
-          <mesh position={[0, 0.1, 0]} castShadow>
-            <cylinderGeometry args={[0.1, 0.075, 0.2, 16]} />
-            <meshStandardMaterial color="#D99B82" roughness={0.75} />
+        {/* Potted Monstera / Indoor Plant on Window Sill */}
+        <group position={[-0.55, 0.76, 0.12]}>
+          <mesh position={[0, 0.11, 0]} castShadow>
+            <cylinderGeometry args={[0.11, 0.08, 0.22, 16]} />
+            <meshStandardMaterial color="#E09F87" roughness={0.75} />
           </mesh>
           {[
-            [0, 0.28, 0, 0.15, 0.25],
-            [-0.08, 0.24, 0.04, 0.12, 0.4],
-            [0.08, 0.24, -0.04, 0.12, -0.4],
+            [0, 0.3, 0, 0.17, 0.15],
+            [-0.1, 0.26, 0.05, 0.13, 0.45],
+            [0.1, 0.26, -0.04, 0.13, -0.45],
+            [0.02, 0.36, 0.06, 0.11, 0.2],
           ].map(([px, py, pz, r, rz], idx) => (
             <mesh key={idx} position={[px, py, pz]} rotation={[0, idx * 1.1, rz]} castShadow>
               <sphereGeometry args={[r, 12, 12]} />
-              <meshStandardMaterial color="#3B7A57" roughness={0.7} />
+              <meshStandardMaterial color="#3F7D58" roughness={0.7} />
             </mesh>
           ))}
         </group>
 
-        {/* Window Mullions */}
-        {[-0.92, 0.92].map((x) => (
-          <mesh key={x} position={[x, 2.18, 0]}>
-            <boxGeometry args={[0.07, 2.36, 0.22]} />
+        {/* Slender Dark Bronze Window Mullions */}
+        {[-0.2, 1.5].map((x) => (
+          <mesh key={x} position={[x, 2.08, -0.02]}>
+            <boxGeometry args={[0.065, 2.76, 0.18]} />
             <meshStandardMaterial color="#3B2F4A" metalness={0.35} roughness={0.45} />
           </mesh>
         ))}
 
-        {/* Observation Glass */}
-        <mesh position={[0, 2.18, -0.02]}>
-          <planeGeometry args={[5.5, 2.35]} />
+        {/* Subtle Interior Window Glass Reflection */}
+        <mesh position={[0.65, 2.08, -0.02]}>
+          <planeGeometry args={[4.9, 2.74]} />
           <meshPhysicalMaterial
             color="#C4B5FD"
             transparent
-            opacity={0.05}
+            opacity={0.07}
             roughness={0.08}
-            metalness={0.1}
+            metalness={0.15}
+            reflectivity={0.65}
           />
         </mesh>
 
-        {/* Soft Cream-Lavender Folded Curtains */}
-        <mesh position={[-2.52, 2.15, 0.2]} geometry={curtainGeo} castShadow receiveShadow>
+        {/* Curtain Rod */}
+        <mesh position={[0.65, 3.62, 0.18]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.022, 0.022, 5.6, 12]} />
+          <meshStandardMaterial color="#4E362C" metalness={0.3} roughness={0.4} />
+        </mesh>
+
+        {/* Floor-Length Dusty-Lavender Curtains with Gentle Sway */}
+        <mesh
+          ref={curtainLRef}
+          position={[-1.65, 2.08, 0.2]}
+          geometry={curtainGeo}
+          castShadow
+          receiveShadow
+        >
           <meshStandardMaterial
-            color="#6A5387"
-            roughness={0.92}
+            color="#725B94"
+            roughness={0.9}
             metalness={0.02}
             side={THREE.DoubleSide}
           />
         </mesh>
-        <mesh position={[2.52, 2.15, 0.2]} geometry={curtainGeo} castShadow receiveShadow>
+        <mesh
+          ref={curtainRRef}
+          position={[2.95, 2.08, 0.2]}
+          geometry={curtainGeo}
+          castShadow
+          receiveShadow
+        >
           <meshStandardMaterial
-            color="#6A5387"
-            roughness={0.92}
+            color="#725B94"
+            roughness={0.9}
             metalness={0.02}
             side={THREE.DoubleSide}
           />
         </mesh>
       </group>
 
-      {/* ==================== LEFT, RIGHT & FRONT WALLS ==================== */}
-      <group position={[-4.5, 2.05, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh receiveShadow>
-          <planeGeometry args={[8.2, 4.1]} />
-          <meshStandardMaterial color="#212540" roughness={0.7} metalness={0.08} />
+      {/* ==================== BACK WALL (z = -4.5) WITH ARCHITECTURAL PANELING ==================== */}
+      <group position={[0, 0, -4.5]}>
+        <mesh position={[0, 2.1, 0]} receiveShadow>
+          <planeGeometry args={[9.2, 4.2]} />
+          <meshStandardMaterial color="#27223F" roughness={0.68} metalness={0.05} />
         </mesh>
-        {/* Warm Wood Bookshelf Unit */}
-        <group position={[1.85, -0.1, 0.22]}>
-          <RoundedBox args={[1.45, 2.6, 0.36]} radius={0.02} castShadow receiveShadow>
-            <meshStandardMaterial color="#4E362C" roughness={0.58} metalness={0.08} />
-          </RoundedBox>
-          {[-0.85, -0.25, 0.35, 0.95].map((y, idx) => (
-            <group key={y} position={[0, y, 0.04]}>
-              <mesh>
-                <boxGeometry args={[1.32, 0.04, 0.32]} />
-                <meshStandardMaterial color="#65473A" roughness={0.5} />
-              </mesh>
-              {Array.from({ length: 4 }).map((__, bIdx) => (
-                <mesh key={bIdx} position={[-0.44 + bIdx * 0.14, 0.14, 0]} castShadow>
-                  <boxGeometry args={[0.09, 0.24 + (bIdx % 2) * 0.04, 0.22]} />
-                  <meshStandardMaterial
-                    color={["#B8A9E8", "#F0A6CA", "#FDBA74", "#475569"][(idx + bIdx) % 4]}
-                    roughness={0.75}
-                  />
-                </mesh>
-              ))}
-            </group>
-          ))}
-        </group>
+        {/* Warm Wainscoting / Wood Slat Accent along Lower Back Wall */}
+        <mesh position={[0, 0.52, 0.02]} receiveShadow>
+          <boxGeometry args={[9.0, 1.04, 0.04]} />
+          <meshStandardMaterial color="#3B2B3F" roughness={0.72} />
+        </mesh>
+        <mesh position={[0, 1.05, 0.04]}>
+          <boxGeometry args={[9.0, 0.05, 0.06]} />
+          <meshStandardMaterial color="#5C4033" roughness={0.5} />
+        </mesh>
       </group>
 
-      {/* Right wall */}
-      <group position={[4.5, 2.05, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        <mesh receiveShadow>
-          <planeGeometry args={[8.2, 4.1]} />
-          <meshStandardMaterial color="#212540" roughness={0.7} metalness={0.08} />
+      {/* ==================== RIGHT WALL (x = +4.5) & FRONT WALL (z = +4.5) ==================== */}
+      <mesh position={[4.5, 2.1, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+        <planeGeometry args={[9.2, 4.2]} />
+        <meshStandardMaterial color="#25203C" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 2.1, 4.5]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[9.2, 4.2]} />
+        <meshStandardMaterial color="#1D1930" roughness={0.75} />
+      </mesh>
+
+      {/* ==================== REDESIGNED TIMBER-BEAM CEILING & SKYLIGHT ==================== */}
+      <group position={[0, 4.2, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} geometry={ceilingGeo} receiveShadow>
+          <meshStandardMaterial color="#201C36" roughness={0.65} metalness={0.08} />
         </mesh>
-        {/* Framed Poster Art on Right Wall */}
-        <group position={[1.5, 0.35, 0.04]}>
-          <RoundedBox args={[0.76, 1.0, 0.04]} radius={0.01}>
-            <meshStandardMaterial color="#4E362C" roughness={0.55} />
-          </RoundedBox>
-          <mesh position={[0, 0, 0.024]}>
-            <planeGeometry args={[0.64, 0.88]} />
-            <meshBasicMaterial color="#3B2E58" />
+
+        {/* Warm Oak Architectural Ceiling Beams */}
+        {[-2.2, 0.2, 2.5].map((x) => (
+          <mesh key={x} position={[x, -0.08, 0]} castShadow>
+            <boxGeometry args={[0.16, 0.16, 9.0]} />
+            <meshStandardMaterial color="#4E362C" roughness={0.58} />
           </mesh>
-          <mesh position={[0, 0.06, 0.028]}>
-            <circleGeometry args={[0.18, 28]} />
+        ))}
+
+        {/* Warm Cove LED Perimeter Trim around Skylight */}
+        {[
+          { pos: [-2.15, -0.02, -3.52] as [number, number, number], size: [2.56, 0.03, 0.04] as [number, number, number] },
+          { pos: [-2.15, -0.02, -1.18] as [number, number, number], size: [2.56, 0.03, 0.04] as [number, number, number] },
+          { pos: [-3.42, -0.02, -2.35] as [number, number, number], size: [0.04, 0.03, 2.34] as [number, number, number] },
+          { pos: [-0.88, -0.02, -2.35] as [number, number, number], size: [0.04, 0.03, 2.34] as [number, number, number] },
+        ].map((trim, idx) => (
+          <mesh key={idx} position={trim.pos}>
+            <boxGeometry args={trim.size} />
             <meshBasicMaterial color="#FDBA74" />
           </mesh>
-        </group>
-      </group>
+        ))}
 
-      {/* Front wall behind camera */}
-      <mesh position={[0, 2.05, 4.1]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[9.2, 4.1]} />
-        <meshStandardMaterial color="#1A1E36" roughness={0.75} />
-      </mesh>
-
-      {/* Perimeter Warm Wood Skirting / Baseboard */}
-      <mesh position={[0, 0.06, -3.96]}>
-        <boxGeometry args={[9.0, 0.12, 0.06]} />
-        <meshStandardMaterial color="#4E362C" roughness={0.55} />
-      </mesh>
-
-      {/* ==================== STEPPED RECESSED CELESTIAL CEILING ==================== */}
-      <group position={[0, 4.05, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} geometry={ceilingGeo} receiveShadow>
-          <meshStandardMaterial color="#1B1F38" roughness={0.62} metalness={0.12} />
-        </mesh>
-        <mesh position={[0, -0.02, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.22, 0.08, 16, 64]} />
-          <meshStandardMaterial color="#2E3254" roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 0.05, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.04, 0.02, 12, 64]} />
-          <meshBasicMaterial color="#F0A6CA" />
-        </mesh>
+        {/* Animated Galaxy Skylight above the Sleeping Alcove */}
         <GalaxyShader
-          position={[0, 0.36, -0.35]}
+          position={[-2.15, 0.28, -2.35]}
           rotation={[Math.PI / 2, 0, 0]}
-          args={[4.2, 4.2]}
-          isCircle
-          circleRadius={2.06}
+          args={[2.7, 2.5]}
           intensity={0.95}
           reducedMotion={reducedMotion}
         />
