@@ -40,9 +40,9 @@ const skyFragmentShader = /* glsl */ `
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
       v += a * noise(p);
-      p *= 2.05;
+      p *= 2.02;
       a *= 0.5;
     }
     return v;
@@ -50,36 +50,40 @@ const skyFragmentShader = /* glsl */ `
 
   void main() {
     vec2 uv = vUv;
-    // Deep twilight indigo to muted dusty rose/amber horizon
-    vec3 zenith = vec3(0.045, 0.065, 0.145);
-    vec3 midSky = vec3(0.115, 0.125, 0.255);
-    vec3 horizon = vec3(0.28, 0.19, 0.30);
 
-    vec3 col = mix(horizon, midSky, smoothstep(0.15, 0.58, uv.y));
-    col = mix(col, zenith, smoothstep(0.52, 0.95, uv.y));
+    // Makoto Shinkai twilight gradient: deep indigo -> lavender-violet -> warm peach-rose horizon
+    vec3 zenith = vec3(0.08, 0.11, 0.25);
+    vec3 midSky = vec3(0.24, 0.21, 0.42);
+    vec3 warmHorizon = vec3(0.68, 0.40, 0.45);
+    vec3 glowHorizon = vec3(0.95, 0.68, 0.54);
 
-    // Soft anime twilight clouds drifting slowly
-    float cloud = fbm(vec2(uv.x * 4.5 + uTime * 0.008, uv.y * 3.0));
-    float cloudMask = smoothstep(0.45, 0.8, cloud) * smoothstep(0.2, 0.75, uv.y) * 0.28;
-    col = mix(col, vec3(0.48, 0.42, 0.62), cloudMask);
+    vec3 col = mix(glowHorizon, warmHorizon, smoothstep(0.05, 0.28, uv.y));
+    col = mix(col, midSky, smoothstep(0.25, 0.58, uv.y));
+    col = mix(col, zenith, smoothstep(0.55, 0.95, uv.y));
 
-    // Glowing crescent moon (upper-left sky)
-    vec2 moonCenter = vec2(0.38, 0.72);
+    // Painted drifting anime clouds with warm undersides
+    float c1 = fbm(vec2(uv.x * 4.2 + uTime * 0.008, uv.y * 3.2));
+    float cMask = smoothstep(0.46, 0.78, c1) * smoothstep(0.15, 0.75, uv.y);
+    vec3 cloudCol = mix(vec3(0.96, 0.69, 0.65), vec3(0.46, 0.42, 0.66), smoothstep(0.25, 0.72, uv.y));
+    col = mix(col, cloudCol, cMask * 0.55);
+
+    // Glowing crescent moon
+    vec2 moonCenter = vec2(0.42, 0.74);
     vec2 aspect = vec2(1.75, 1.0);
     float dMoon = length((uv - moonCenter) * aspect);
-    float dCut = length((uv - (moonCenter + vec2(0.018, 0.012))) * aspect);
-    float crescent = smoothstep(0.046, 0.041, dMoon) * (1.0 - smoothstep(0.042, 0.037, dCut));
-    float halo = exp(-dMoon * 9.5) * 0.42;
-    col += vec3(1.0, 0.96, 0.88) * crescent * 1.15;
-    col += vec3(0.68, 0.78, 0.98) * halo;
+    float dCut = length((uv - (moonCenter + vec2(0.017, 0.011))) * aspect);
+    float crescent = smoothstep(0.044, 0.039, dMoon) * (1.0 - smoothstep(0.04, 0.035, dCut));
+    float halo = exp(-dMoon * 8.5) * 0.45;
+    col += vec3(1.0, 0.97, 0.9) * crescent * 1.1;
+    col += vec3(0.75, 0.82, 1.0) * halo;
 
-    // Subtle crisp twinkling stars
-    vec2 grid = floor(uv * 180.0);
+    // Crisp twinkling stars in upper sky
+    vec2 grid = floor(uv * 170.0);
     float s = hash(grid);
-    if (s > 0.993 && uv.y > 0.35) {
-      vec2 f = fract(uv * 180.0) - 0.5;
-      float twinkle = 0.55 + 0.45 * sin(uTime * 1.8 + s * 80.0);
-      col += vec3(0.95, 0.95, 1.0) * smoothstep(0.32, 0.0, length(f)) * twinkle;
+    if (s > 0.992 && uv.y > 0.42) {
+      vec2 f = fract(uv * 170.0) - 0.5;
+      float twinkle = 0.55 + 0.45 * sin(uTime * 1.9 + s * 80.0);
+      col += vec3(1.0, 0.98, 0.94) * smoothstep(0.32, 0.0, length(f)) * twinkle;
     }
 
     gl_FragColor = vec4(col, 1.0);
@@ -107,22 +111,13 @@ function createCityLayerTexture(
   while (x < w) {
     const r1 = Math.abs(Math.sin((idx + seed * 17) * 12.9898) * 43758.5453) % 1;
     const r2 = Math.abs(Math.sin((idx + seed * 31) * 78.233) * 43758.5453) % 1;
-    const bw = 34 + Math.floor(r1 * 56);
-    const bh = 110 + Math.floor(r2 * 260);
+    const bw = 36 + Math.floor(r1 * 52);
+    const bh = 95 + Math.floor(r2 * 220);
     const by = h - bh;
 
     ctx.fillStyle = silhouetteColor;
     ctx.fillRect(x, by, bw - 3, bh);
 
-    // Rooftop water tower or spire on taller buildings
-    if (bh > 240 && r1 > 0.55) {
-      ctx.fillRect(x + bw * 0.45, by - 26, 3, 26);
-      ctx.fillStyle = "#F08080";
-      ctx.fillRect(x + bw * 0.45, by - 28, 3, 3);
-      ctx.fillStyle = silhouetteColor;
-    }
-
-    // Warm lit apartment windows
     const cols = Math.floor((bw - 12) / 10);
     const rows = Math.floor((bh - 18) / 14);
     for (let r = 0; r < rows; r++) {
@@ -130,11 +125,9 @@ function createCityLayerTexture(
         const wr = Math.abs(Math.sin((idx * 100 + r * 13 + c * 7 + seed) * 45.164) * 43758.5453) % 1;
         if (wr < windowDensity) {
           ctx.fillStyle =
-            wr < windowDensity * 0.65
-              ? "rgba(255, 214, 148, 0.85)"
-              : wr < windowDensity * 0.88
-              ? "rgba(250, 243, 232, 0.72)"
-              : "rgba(184, 169, 232, 0.55)";
+            wr < windowDensity * 0.7
+              ? "rgba(255, 218, 152, 0.9)"
+              : "rgba(255, 244, 224, 0.75)";
           ctx.fillRect(x + 7 + c * 10, by + 10 + r * 14, 5, 7);
         }
       }
@@ -158,8 +151,8 @@ export default function SpaceEnvironment({
   const skyMatRef = useRef<THREE.ShaderMaterial>(null);
   const dustRef = useRef<THREE.Points>(null);
 
-  const farCityTex = useMemo(() => createCityLayerTexture(1, "#161B33", 0.22), []);
-  const midCityTex = useMemo(() => createCityLayerTexture(2, "#111529", 0.3), []);
+  const farCityTex = useMemo(() => createCityLayerTexture(1, "#2A2542", 0.25), []);
+  const midCityTex = useMemo(() => createCityLayerTexture(2, "#1E1B33", 0.34), []);
 
   useEffect(() => {
     return () => {
@@ -168,16 +161,16 @@ export default function SpaceEnvironment({
     };
   }, [farCityTex, midCityTex]);
 
-  const dustCount = isTablet ? 35 : 75;
+  const dustCount = isTablet ? 30 : 65;
   const dustPositions = useMemo(() => {
     const pos = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
       const s1 = Math.sin(i * 45.164) * 43758.5453;
       const s2 = Math.sin(i * 93.989) * 43758.5453;
       const s3 = Math.sin(i * 19.123) * 43758.5453;
-      pos[i * 3] = ((s1 - Math.floor(s1)) - 0.5) * 6.8;
-      pos[i * 3 + 1] = 0.4 + (s2 - Math.floor(s2)) * 2.9;
-      pos[i * 3 + 2] = ((s3 - Math.floor(s3)) - 0.5) * 6.8;
+      pos[i * 3] = ((s1 - Math.floor(s1)) - 0.5) * 5.2;
+      pos[i * 3 + 1] = 0.4 + (s2 - Math.floor(s2)) * 2.4;
+      pos[i * 3 + 2] = ((s3 - Math.floor(s3)) - 0.5) * 4.8;
     }
     return pos;
   }, [dustCount]);
@@ -190,78 +183,66 @@ export default function SpaceEnvironment({
     }
     if (dustRef.current) {
       dustRef.current.rotation.y = Math.sin(t * 0.05) * 0.04;
-      dustRef.current.position.y = Math.sin(t * 0.22) * 0.035;
+      dustRef.current.position.y = Math.sin(t * 0.22) * 0.03;
     }
   });
 
   return (
     <group>
-      <color attach="background" args={["#0D1122"]} />
-      <fog attach="fog" args={["#151A32", 12, 34]} />
+      <color attach="background" args={["#1A182B"]} />
+      <fog attach="fog" args={["#231E36", 12, 32]} />
 
-      {/* Realistic Interior + Moonlight Reflection Probe */}
       <Environment resolution={256}>
         <group>
-          {/* Cool moonlight entering from the left window */}
           <Lightformer
             form="rect"
-            intensity={2.4}
-            color="#A5C4F5"
-            scale={[8, 4.5, 1]}
-            position={[-6, 2.2, -0.5]}
+            intensity={2.6}
+            color="#D4B8E8"
+            scale={[7, 4, 1]}
+            position={[-5, 2.0, -0.3]}
             rotation={[0, Math.PI / 2, 0]}
           />
-          {/* Warm amber practical ceiling & lamp bounce */}
           <Lightformer
             form="circle"
-            intensity={2.2}
-            color="#FFCB8E"
+            intensity={2.4}
+            color="#FFD7A8"
             scale={[5, 5, 1]}
-            position={[0.5, 3.8, -0.5]}
+            position={[0.2, 3.0, -0.2]}
             rotation={[Math.PI / 2, 0, 0]}
-          />
-          {/* Soft dusty-rose warm wall bounce */}
-          <Lightformer
-            form="rect"
-            intensity={1.3}
-            color="#E8B4C8"
-            scale={[5, 2.5, 1]}
-            position={[3.5, 1.8, -2.5]}
-            rotation={[0, -Math.PI / 4, 0]}
           />
         </group>
       </Environment>
 
-      {/* Layered Interior Lighting */}
-      <hemisphereLight args={["#DCD6EE", "#2D2129", 0.9]} />
+      {/* Warm Anime Interior Illumination */}
+      <hemisphereLight args={["#F4E6DC", "#3A2C34", 1.15]} />
 
-      {/* Cool moonlight casting soft shadows across the oak floor */}
+      {/* Diagonal Twilight Window Light casting soft shadows across the oak floor */}
       <directionalLight
-        position={[-6.5, 3.8, -0.6]}
-        intensity={1.55}
-        color="#B8D0FA"
+        position={[-5.2, 3.2, -0.3]}
+        intensity={1.75}
+        color="#E6C9F0"
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
-        shadow-camera-left={-5.5}
-        shadow-camera-right={5.5}
-        shadow-camera-top={5.5}
-        shadow-camera-bottom={-5.5}
+        shadow-camera-left={-4.2}
+        shadow-camera-right={4.2}
+        shadow-camera-top={4.2}
+        shadow-camera-bottom={-4.2}
         shadow-bias={-0.0004}
       />
 
-      {/* Warm ambient interior fill so wood, linen & plaster textures read clearly */}
+      {/* Warm Overhead Pendant Lamp Fill */}
       <pointLight
-        position={[0.4, 3.55, 0.2]}
-        intensity={2.6}
-        distance={14}
-        decay={1.5}
-        color="#FFE2C2"
+        position={[0.15, 2.75, 0.1]}
+        intensity={3.1}
+        distance={11}
+        decay={1.4}
+        color="#FFE0B5"
       />
 
-      {/* Anime Twilight Sky Backdrop outside the Left Window */}
-      <mesh position={[-14.5, 2.4, -0.5]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[28, 14]} />
+      {/* Makoto Shinkai Twilight Sky Backdrop outside Left Window */}
+      <mesh position={[-11.5, 2.0, -0.4]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[22, 11]} />
         <shaderMaterial
           ref={skyMatRef}
           vertexShader={skyVertexShader}
@@ -271,36 +252,40 @@ export default function SpaceEnvironment({
         />
       </mesh>
 
-      {/* Distant City Skyline Layer 1 */}
-      <mesh position={[-11.5, 1.25, -0.5]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[22, 6.2]} />
+      {/* Distant City Layer 1 */}
+      <mesh position={[-9.2, 1.05, -0.4]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[17, 4.8]} />
+        <meshBasicMaterial map={farCityTex ?? undefined} transparent opacity={0.9} />
+      </mesh>
+
+      {/* Midground City Layer 2 */}
+      <mesh position={[-7.1, 0.85, -0.4]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[14, 4.0]} />
+        <meshBasicMaterial map={midCityTex ?? undefined} transparent opacity={0.98} />
+      </mesh>
+
+      {/* Subtle Diagonal Twilight Light Shafts entering Window */}
+      <mesh position={[-1.95, 1.3, -0.25]} rotation={[0, 0, -0.68]}>
+        <planeGeometry args={[2.6, 3.2]} />
         <meshBasicMaterial
-          map={farCityTex ?? undefined}
+          color="#F5D0C5"
           transparent
-          opacity={0.92}
+          opacity={0.055}
+          depthWrite={false}
+          side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Midground City Skyline Layer 2 */}
-      <mesh position={[-8.8, 0.95, -0.5]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[18, 5.2]} />
-        <meshBasicMaterial
-          map={midCityTex ?? undefined}
-          transparent
-          opacity={0.98}
-        />
-      </mesh>
-
-      {/* Subtle Golden Dust Motes */}
+      {/* Gentle Dust Motes in the Sunbeam/Moonbeam */}
       <points ref={dustRef}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[dustPositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.022}
-          color="#FDE6B8"
+          size={0.02}
+          color="#FFE8C2"
           transparent
-          opacity={0.38}
+          opacity={0.45}
           sizeAttenuation
         />
       </points>

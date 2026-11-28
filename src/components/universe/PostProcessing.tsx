@@ -64,9 +64,9 @@ export default function PostProcessing({ reducedMotion }: PostProcessingProps) {
 
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(size.width, size.height),
-      0.24,
-      0.55,
-      0.82
+      0.18,
+      0.45,
+      0.94
     );
     comp.addPass(bloom);
 

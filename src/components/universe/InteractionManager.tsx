@@ -54,11 +54,11 @@ export default function InteractionManager({
       }
     }
 
-    // Strict inside-room camera bounds: never clip through walls, floor, or ceiling
+    // Strict inside-room camera bounds for 6.4m x 5.8m room
     state.camera.position.set(
-      THREE.MathUtils.clamp(state.camera.position.x, -3.95, 3.95),
-      THREE.MathUtils.clamp(state.camera.position.y, 0.75, 3.75),
-      THREE.MathUtils.clamp(state.camera.position.z, -3.85, 3.95)
+      THREE.MathUtils.clamp(state.camera.position.x, -2.75, 2.85),
+      THREE.MathUtils.clamp(state.camera.position.y, 0.7, 2.85),
+      THREE.MathUtils.clamp(state.camera.position.z, -2.4, 2.75)
     );
   });
 
@@ -68,10 +68,10 @@ export default function InteractionManager({
       enablePan={false}
       enableDamping={!reducedMotion}
       dampingFactor={0.07}
-      minDistance={1.6}
-      maxDistance={6.6}
+      minDistance={1.4}
+      maxDistance={5.5}
       minPolarAngle={Math.PI * 0.24}
-      maxPolarAngle={Math.PI * 0.52}
+      maxPolarAngle={Math.PI * 0.5}
       minAzimuthAngle={-Math.PI * 0.45}
       maxAzimuthAngle={Math.PI * 0.55}
       onStart={() => {
