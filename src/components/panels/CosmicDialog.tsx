@@ -34,7 +34,6 @@ export default function CosmicDialog({
     }
   }, [open]);
 
-  // Native <dialog> handles Esc automatically; sync React state on close
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -44,7 +43,6 @@ export default function CosmicDialog({
       onClose();
     };
 
-    // Pointer-based light dismiss fallback for browsers without closedby="any"
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -81,14 +79,14 @@ export default function CosmicDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-2xl border border-[#B69AFF]/25 bg-[#120E24]/95 p-0 text-[#F5F1FA] shadow-[0_30px_90px_rgba(5,3,15,0.85)] backdrop-blur-2xl`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} max-h-[88dvh] overflow-y-auto rounded-2xl border border-[#11131A]/10 bg-white p-0 text-[#11131A] shadow-[0_30px_90px_rgba(17,19,26,0.22)]`}
     >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#B69AFF]/15 bg-[#120E24]/95 px-6 py-5 backdrop-blur-xl sm:px-8">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#11131A]/10 bg-white/95 px-6 py-5 backdrop-blur-xl sm:px-8">
         <div>
           <span className="kicker">{kicker}</span>
           <h1
             id={titleId}
-            className="mt-2 text-2xl font-semibold tracking-tight text-[#F5F1FA] sm:text-3xl"
+            className="mt-2 text-2xl font-semibold tracking-tight text-[#11131A] sm:text-3xl"
           >
             {title}
           </h1>
@@ -98,7 +96,7 @@ export default function CosmicDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label={`Close ${title}`}
-          className="rounded-full border border-[#B69AFF]/20 bg-[#21153A]/70 p-2 text-[#C5BDD6] transition-colors hover:border-[#E7A9D2]/60 hover:text-[#F5F1FA] cursor-pointer"
+          className="rounded-full border border-[#11131A]/12 bg-[#FAF8F5] p-2 text-[#474D5D] transition-colors hover:border-[#2563EB] hover:text-[#2563EB] cursor-pointer"
         >
           <X size={18} />
         </button>

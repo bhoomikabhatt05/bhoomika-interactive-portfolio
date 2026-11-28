@@ -1,56 +1,49 @@
 "use client";
 
 /*
- * Static, subtle backdrop.
- * Deliberately non-animated: no twinkling stars, no pulsing nebulae —
- * keeps the page quiet and fast, and respects reduced-motion preferences.
- * Renders only as decoration behind the main content (z-0).
+ * Luminous studio backdrop with soft multi-color ambient washes
+ * (cobalt, coral-rose, emerald, amber) and a fine architectural grid.
  */
 export default function CosmicBackground() {
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-      {/* Faint ambient washes in the signature lilac/lavender family */}
       <div
-        className="absolute top-[-20%] left-[8%] w-[720px] h-[720px] rounded-full"
+        className="absolute -top-40 left-[6%] w-[640px] h-[640px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(200,162,255,0.06) 0%, rgba(200,162,255,0.02) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(37,99,235,0.11) 0%, rgba(6,182,212,0.04) 45%, transparent 72%)",
           filter: "blur(70px)",
         }}
       />
       <div
-        className="absolute top-[40%] right-[-15%] w-[640px] h-[640px] rounded-full"
+        className="absolute top-[30%] right-[-10%] w-[580px] h-[580px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(155,134,199,0.05) 0%, rgba(155,134,199,0.015) 45%, transparent 70%)",
-          filter: "blur(80px)",
+            "radial-gradient(circle, rgba(244,63,94,0.09) 0%, rgba(245,158,11,0.04) 48%, transparent 72%)",
+          filter: "blur(75px)",
         }}
       />
       <div
-        className="absolute bottom-[-18%] left-[30%] w-[680px] h-[680px] rounded-full"
+        className="absolute bottom-[-15%] left-[28%] w-[600px] h-[600px] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(185,154,239,0.04) 0%, rgba(185,154,239,0.012) 45%, transparent 70%)",
+            "radial-gradient(circle, rgba(16,185,129,0.09) 0%, rgba(37,99,235,0.03) 48%, transparent 72%)",
           filter: "blur(75px)",
         }}
       />
 
-      {/* Fine blueprint-style grid — hard to notice, easy to feel */}
+      {/* Crisp architectural blueprint grid */}
       <div
-        className="absolute inset-0 opacity-[0.35]"
+        className="absolute inset-0 opacity-[0.45]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px)",
+            "linear-gradient(rgba(17,19,26,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(17,19,26,0.035) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
-          maskImage: "radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%)",
+          maskImage: "radial-gradient(ellipse 90% 70% at 50% 0%, black 35%, transparent 80%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%)",
+            "radial-gradient(ellipse 90% 70% at 50% 0%, black 35%, transparent 80%)",
         }}
       />
-
-      {/* Vertical hairlines on large screens for editorial structure */}
-      <div className="hidden lg:block absolute top-0 bottom-0 left-[16.6%] w-px bg-white/[0.035]" />
-      <div className="hidden lg:block absolute top-0 bottom-0 right-[16.6%] w-px bg-white/[0.035]" />
     </div>
   );
 }

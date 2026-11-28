@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -15,101 +15,30 @@ export default function Workstation({
   reducedMotion,
 }: WorkstationProps) {
   const [hovered, setHovered] = useState(false);
-  const beaconRef = useRef<THREE.Mesh>(null);
-
-  // Procedural canvas texture for the ultrawide monitor screen
-  const screenTexture = useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = 640;
-    canvas.height = 320;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-
-    // Deep cosmic screen background
-    ctx.fillStyle = "#100D20";
-    ctx.fillRect(0, 0, 640, 320);
-
-    // Subtle header bar
-    ctx.fillStyle = "#21153A";
-    ctx.fillRect(0, 0, 640, 42);
-
-    // Window dots
-    ["#E7A9D2", "#B69AFF", "#7552B8"].forEach((color, idx) => {
-      ctx.beginPath();
-      ctx.arc(24 + idx * 18, 21, 5, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-    });
-
-    ctx.fillStyle = "#C5BDD6";
-    ctx.font = "14px monospace";
-    ctx.fillText("BhoomikaBhatt.swift — Workspace", 92, 26);
-
-    // Left column: Swift code lines
-    const lines = [
-      { text: "struct EngineerProfile {", color: "#E7A9D2" },
-      { text: '  let name = "Bhoomika Bhatt"', color: "#F5F1FA" },
-      { text: '  let focus = ["Swift", "SwiftUI", "UI/UX"]', color: "#B69AFF" },
-      { text: '  let university = "Graphic Era University"', color: "#C5BDD6" },
-      { text: "  func build() -> ReliableSoftware { ... }", color: "#B69AFF" },
-      { text: "}", color: "#E7A9D2" },
-    ];
-    ctx.font = "15px monospace";
-    lines.forEach((line, i) => {
-      ctx.fillStyle = line.color;
-      ctx.fillText(line.text, 28, 92 + i * 30);
-    });
-
-    // Right status card
-    ctx.strokeStyle = "rgba(182, 154, 255, 0.35)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(430, 74, 180, 195);
-    ctx.fillStyle = "rgba(117, 82, 184, 0.18)";
-    ctx.fillRect(430, 74, 180, 195);
-
-    ctx.fillStyle = "#B69AFF";
-    ctx.font = "12px monospace";
-    ctx.fillText("SYSTEM STATUS", 450, 104);
-    ctx.fillStyle = "#F5F1FA";
-    ctx.font = "bold 16px sans-serif";
-    ctx.fillText("About Me", 450, 136);
-    ctx.fillStyle = "#C5BDD6";
-    ctx.font = "12px sans-serif";
-    ctx.fillText("Click workstation", 450, 168);
-    ctx.fillText("to inspect profile", 450, 186);
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.needsUpdate = true;
-    return tex;
-  }, []);
+  const botRef = useRef<THREE.Group>(null);
+  const headRef = useRef<THREE.Group>(null);
 
   useEffect(() => {
     return () => {
-      screenTexture?.dispose();
       document.body.style.cursor = "auto";
     };
-  }, [screenTexture]);
+  }, []);
 
   useFrame(({ clock }) => {
-    if (reducedMotion || !beaconRef.current) return;
-    beaconRef.current.position.y =
-      1.68 + Math.sin(clock.getElapsedTime() * 1.8) * 0.04;
+    if (reducedMotion) return;
+    const t = clock.getElapsedTime();
+    if (botRef.current) {
+      botRef.current.position.y = 0.22 + Math.sin(t * 2.0) * 0.07;
+    }
+    if (headRef.current) {
+      headRef.current.rotation.y = Math.sin(t * 0.9) * 0.18;
+      headRef.current.rotation.z = Math.sin(t * 1.2) * 0.05;
+    }
   });
-
-  const handleOver = () => {
-    setHovered(true);
-    document.body.style.cursor = "pointer";
-  };
-
-  const handleOut = () => {
-    setHovered(false);
-    document.body.style.cursor = "auto";
-  };
 
   return (
     <group
-      position={[-2.35, 0, -0.75]}
+      position={[-2.1, 0, -0.4]}
       rotation={[0, 0.42, 0]}
       onClick={(e) => {
         e.stopPropagation();
@@ -117,118 +46,118 @@ export default function Workstation({
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
-        handleOver();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
       }}
       onPointerOut={(e) => {
         e.stopPropagation();
-        handleOut();
+        setHovered(false);
+        document.body.style.cursor = "auto";
       }}
     >
-      {/* Desk tabletop */}
-      <mesh position={[0, 0.76, 0]}>
-        <boxGeometry args={[1.9, 0.07, 0.92]} />
-        <meshStandardMaterial
-          color="#21153A"
-          emissive={hovered ? "#7552B8" : "#000000"}
-          emissiveIntensity={hovered ? 0.25 : 0}
-          roughness={0.35}
-          metalness={0.65}
-        />
+      {/* Brushed titanium landing pad */}
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[0.62, 0.72, 0.08, 32]} />
+        <meshStandardMaterial color="#E2E8F0" metalness={0.5} roughness={0.28} />
+      </mesh>
+      <mesh position={[0, 0.085, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.45, 0.54, 32]} />
+        <meshBasicMaterial color={hovered ? "#F43F5E" : "#2563EB"} />
       </mesh>
 
-      {/* Desk glowing trim */}
-      <mesh position={[0, 0.725, 0.45]}>
-        <boxGeometry args={[1.86, 0.02, 0.02]} />
-        <meshBasicMaterial color={hovered ? "#E7A9D2" : "#B69AFF"} />
-      </mesh>
-
-      {/* Desk legs */}
-      {[-0.82, 0.82].map((x) => (
-        <mesh key={x} position={[x, 0.37, 0]}>
-          <boxGeometry args={[0.07, 0.74, 0.72]} />
-          <meshStandardMaterial color="#16102C" roughness={0.5} metalness={0.7} />
+      {/* Cute Astro-style Companion Robot */}
+      <group ref={botRef} position={[0, 0.22, 0]} scale={hovered ? 1.08 : 1}>
+        {/* Hover thruster ring */}
+        <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.24, 0.035, 12, 32]} />
+          <meshBasicMaterial color="#06B6D4" />
         </mesh>
-      ))}
 
-      {/* Monitor stand */}
-      <mesh position={[0, 0.93, -0.22]}>
-        <boxGeometry args={[0.12, 0.32, 0.08]} />
-        <meshStandardMaterial color="#2A1C4A" metalness={0.75} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.8, -0.2]}>
-        <boxGeometry args={[0.45, 0.025, 0.24]} />
-        <meshStandardMaterial color="#2A1C4A" metalness={0.75} roughness={0.25} />
-      </mesh>
-
-      {/* Monitor chassis */}
-      <mesh position={[0, 1.18, -0.18]}>
-        <boxGeometry args={[1.28, 0.66, 0.04]} />
-        <meshStandardMaterial
-          color="#16102C"
-          emissive={hovered ? "#B69AFF" : "#7552B8"}
-          emissiveIntensity={hovered ? 0.35 : 0.12}
-          metalness={0.7}
-          roughness={0.3}
-        />
-      </mesh>
-
-      {/* Monitor display */}
-      <mesh position={[0, 1.18, -0.155]}>
-        <planeGeometry args={[1.2, 0.58]} />
-        {screenTexture ? (
-          <meshBasicMaterial map={screenTexture} />
-        ) : (
-          <meshBasicMaterial color="#181230" />
-        )}
-      </mesh>
-
-      {/* Keyboard / input deck */}
-      <mesh position={[0, 0.805, 0.16]} rotation={[-0.06, 0, 0]}>
-        <boxGeometry args={[0.56, 0.02, 0.2]} />
-        <meshStandardMaterial
-          color="#2A1C4A"
-          emissive="#B69AFF"
-          emissiveIntensity={hovered ? 0.3 : 0.12}
-          metalness={0.5}
-          roughness={0.4}
-        />
-      </mesh>
-
-      {/* Ambient desk lamp */}
-      <group position={[-0.72, 0.8, -0.22]}>
-        <mesh position={[0, 0.16, 0]}>
-          <cylinderGeometry args={[0.02, 0.025, 0.32, 12]} />
-          <meshStandardMaterial color="#3A2863" metalness={0.7} roughness={0.3} />
+        {/* Rounded white-ceramic torso */}
+        <mesh position={[0, 0.36, 0]}>
+          <capsuleGeometry args={[0.25, 0.22, 12, 24]} />
+          <meshStandardMaterial color="#FFFFFF" roughness={0.22} metalness={0.15} />
         </mesh>
-        <mesh position={[0.04, 0.32, 0.04]} rotation={[0.4, 0, -0.3]}>
-          <coneGeometry args={[0.09, 0.14, 16]} />
+
+        {/* Chest core badge */}
+        <mesh position={[0, 0.38, 0.24]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.03, 20]} />
           <meshStandardMaterial
-            color="#E7A9D2"
-            emissive="#E7A9D2"
-            emissiveIntensity={0.65}
+            color="#2563EB"
+            emissive="#06B6D4"
+            emissiveIntensity={0.6}
           />
         </mesh>
+
+        {/* Left & right little arms */}
+        <mesh position={[-0.33, 0.36, 0.04]} rotation={[0, 0, 0.3]}>
+          <capsuleGeometry args={[0.06, 0.16, 8, 16]} />
+          <meshStandardMaterial color="#E2E8F0" roughness={0.3} metalness={0.3} />
+        </mesh>
+        <mesh position={[0.33, 0.36, 0.04]} rotation={[0, 0, -0.3]}>
+          <capsuleGeometry args={[0.06, 0.16, 8, 16]} />
+          <meshStandardMaterial color="#E2E8F0" roughness={0.3} metalness={0.3} />
+        </mesh>
+
+        {/* Head group */}
+        <group ref={headRef} position={[0, 0.86, 0]}>
+          {/* Rounded white helmet */}
+          <mesh>
+            <boxGeometry args={[0.56, 0.42, 0.44]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.2} metalness={0.15} />
+          </mesh>
+
+          {/* Glossy dark visor */}
+          <mesh position={[0, 0.0, 0.215]}>
+            <boxGeometry args={[0.46, 0.26, 0.03]} />
+            <meshStandardMaterial color="#0F172A" roughness={0.1} metalness={0.8} />
+          </mesh>
+
+          {/* Glowing Cyan LED eyes */}
+          <mesh position={[-0.11, 0.02, 0.235]}>
+            <sphereGeometry args={[0.048, 16, 16]} />
+            <meshBasicMaterial color={hovered ? "#F43F5E" : "#00E5FF"} />
+          </mesh>
+          <mesh position={[0.11, 0.02, 0.235]}>
+            <sphereGeometry args={[0.048, 16, 16]} />
+            <meshBasicMaterial color={hovered ? "#F43F5E" : "#00E5FF"} />
+          </mesh>
+
+          {/* Ear accents */}
+          <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.08, 0.08, 0.06, 16]} />
+            <meshStandardMaterial color="#2563EB" roughness={0.3} />
+          </mesh>
+          <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.08, 0.08, 0.06, 16]} />
+            <meshStandardMaterial color="#2563EB" roughness={0.3} />
+          </mesh>
+
+          {/* Antenna */}
+          <mesh position={[0, 0.28, 0]}>
+            <cylinderGeometry args={[0.015, 0.02, 0.16, 10]} />
+            <meshStandardMaterial color="#94A3B8" metalness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.38, 0]}>
+            <sphereGeometry args={[0.045, 14, 14]} />
+            <meshStandardMaterial
+              color="#F43F5E"
+              emissive="#F43F5E"
+              emissiveIntensity={0.7}
+            />
+          </mesh>
+        </group>
       </group>
 
-      {/* Floating interactive diamond marker */}
-      <mesh ref={beaconRef} position={[0, 1.68, -0.16]}>
-        <octahedronGeometry args={[0.075, 0]} />
-        <meshStandardMaterial
-          color={hovered ? "#E7A9D2" : "#B69AFF"}
-          emissive={hovered ? "#E7A9D2" : "#B69AFF"}
-          emissiveIntensity={hovered ? 1.1 : 0.65}
-        />
-      </mesh>
-
-      <Html position={[0, 1.92, -0.16]} center distanceFactor={7}>
+      <Html position={[0, 1.82, 0]} center distanceFactor={7}>
         <div
-          className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] transition-all duration-200 ${
+          className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] shadow-md transition-all duration-200 ${
             hovered
-              ? "border-[#E7A9D2] bg-[#21153A]/95 text-[#F5F1FA] shadow-[0_0_20px_rgba(231,169,210,0.35)]"
-              : "border-[#B69AFF]/30 bg-[#100D20]/80 text-[#C5BDD6]"
+              ? "border-[#2563EB] bg-[#2563EB] text-white"
+              : "border-[#11131A]/15 bg-white/95 text-[#11131A]"
           }`}
         >
-          Workstation · About Me
+          Robo-Guide · About Me
         </div>
       </Html>
     </group>

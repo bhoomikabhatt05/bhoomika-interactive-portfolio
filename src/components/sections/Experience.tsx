@@ -18,7 +18,7 @@ export default function Experience() {
         <div className="relative mt-16 md:mt-20 pl-7 sm:pl-10">
           {/* Vertical rule */}
           <div
-            className="absolute left-2 sm:left-[1.1rem] top-1 bottom-1 w-px bg-gradient-to-b from-nebula-lilac/50 via-white/[0.1] to-transparent"
+            className="absolute left-2 sm:left-[1.1rem] top-1 bottom-1 w-px bg-gradient-to-b from-[#10B981]/70 via-[#11131A]/15 to-transparent"
             aria-hidden="true"
           />
 

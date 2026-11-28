@@ -11,7 +11,7 @@ interface NavigationConsoleProps {
   reducedMotion: boolean;
 }
 
-function StationBeacon({
+function OrbitStation({
   position,
   label,
   color,
@@ -25,7 +25,7 @@ function StationBeacon({
   reducedMotion: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
-  const crystalRef = useRef<THREE.Mesh>(null);
+  const orbRef = useRef<THREE.Group>(null);
 
   useEffect(() => {
     return () => {
@@ -34,10 +34,10 @@ function StationBeacon({
   }, []);
 
   useFrame(({ clock }) => {
-    if (reducedMotion || !crystalRef.current) return;
-    crystalRef.current.rotation.y = clock.getElapsedTime() * 0.6;
-    crystalRef.current.position.y =
-      1.26 + Math.sin(clock.getElapsedTime() * 1.6 + position[0]) * 0.04;
+    if (reducedMotion || !orbRef.current) return;
+    orbRef.current.rotation.y = clock.getElapsedTime() * 0.55;
+    orbRef.current.position.y =
+      1.26 + Math.sin(clock.getElapsedTime() * 1.5 + position[0]) * 0.05;
   });
 
   return (
@@ -58,35 +58,42 @@ function StationBeacon({
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Sleek pillar base */}
-      <mesh position={[0, 0.48, 0]}>
-        <cylinderGeometry args={[0.18, 0.28, 0.96, 16]} />
-        <meshStandardMaterial color="#1A1230" metalness={0.65} roughness={0.35} />
+      {/* Sleek robot-pad pedestal */}
+      <mesh position={[0, 0.42, 0]}>
+        <cylinderGeometry args={[0.18, 0.28, 0.84, 24]} />
+        <meshStandardMaterial color="#FFFFFF" metalness={0.25} roughness={0.28} />
       </mesh>
-      <mesh position={[0, 0.97, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.14, 0.19, 24]} />
-        <meshBasicMaterial color={color} transparent opacity={hovered ? 0.95 : 0.55} />
-      </mesh>
-
-      {/* Floating beacon crystal */}
-      <mesh ref={crystalRef} position={[0, 1.26, 0]} scale={hovered ? 1.18 : 1}>
-        <dodecahedronGeometry args={[0.18, 0]} />
-        <meshStandardMaterial
-          color="#21153A"
-          emissive={color}
-          emissiveIntensity={hovered ? 0.9 : 0.45}
-          metalness={0.5}
-          roughness={0.2}
-        />
+      <mesh position={[0, 0.85, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.14, 0.2, 24]} />
+        <meshBasicMaterial color={color} transparent opacity={hovered ? 1 : 0.8} />
       </mesh>
 
-      <Html position={[0, 1.64, 0]} center distanceFactor={7}>
+      {/* Orbiting Planet/Satellite */}
+      <group ref={orbRef} position={[0, 1.26, 0]} scale={hovered ? 1.15 : 1}>
+        <mesh>
+          <dodecahedronGeometry args={[0.21, 0]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={hovered ? 0.45 : 0.2}
+            metalness={0.25}
+            roughness={0.22}
+          />
+        </mesh>
+        <mesh rotation={[Math.PI * 0.35, 0.2, 0]}>
+          <torusGeometry args={[0.34, 0.015, 10, 36]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      </group>
+
+      <Html position={[0, 1.72, 0]} center distanceFactor={7}>
         <div
-          className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-all duration-200 ${
+          className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] shadow-md transition-all duration-200 ${
             hovered
-              ? "border-[#E7A9D2] bg-[#21153A]/95 text-[#F5F1FA]"
-              : "border-[#B69AFF]/30 bg-[#100D20]/80 text-[#C5BDD6]"
+              ? "border-transparent text-white"
+              : "border-[#11131A]/15 bg-white/95 text-[#11131A]"
           }`}
+          style={hovered ? { backgroundColor: color } : undefined}
         >
           {label}
         </div>
@@ -99,19 +106,19 @@ export default function NavigationConsole({
   onSelectPanel,
   reducedMotion,
 }: NavigationConsoleProps) {
-  const holoRingRef = useRef<THREE.Mesh>(null);
+  const dishRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame(({ clock }) => {
-    if (reducedMotion || !holoRingRef.current) return;
-    holoRingRef.current.rotation.z = clock.getElapsedTime() * 0.35;
+    if (reducedMotion || !dishRef.current) return;
+    dishRef.current.rotation.z = clock.getElapsedTime() * 0.4;
   });
 
   return (
     <group>
-      {/* Central Navigation Console (Contact / Comm Link) */}
+      {/* Central Robo-Comms Beacon (Cyan) */}
       <group
-        position={[0, 0, 1.6]}
+        position={[0, 0, 1.65]}
         onClick={(e) => {
           e.stopPropagation();
           onSelectPanel("contact");
@@ -127,56 +134,54 @@ export default function NavigationConsole({
           document.body.style.cursor = "auto";
         }}
       >
-        <mesh position={[0, 0.42, 0]}>
-          <cylinderGeometry args={[0.42, 0.56, 0.84, 24]} />
-          <meshStandardMaterial color="#1D1336" metalness={0.7} roughness={0.3} />
+        <mesh position={[0, 0.38, 0]}>
+          <cylinderGeometry args={[0.36, 0.48, 0.76, 28]} />
+          <meshStandardMaterial color="#FFFFFF" metalness={0.25} roughness={0.28} />
         </mesh>
 
-        {/* Angled console surface */}
-        <mesh position={[0, 0.86, 0.05]} rotation={[0.3, 0, 0]}>
-          <cylinderGeometry args={[0.44, 0.44, 0.05, 24]} />
+        <mesh position={[0, 0.78, 0.03]} rotation={[0.25, 0, 0]}>
+          <cylinderGeometry args={[0.38, 0.38, 0.05, 28]} />
           <meshStandardMaterial
-            color="#21153A"
-            emissive="#7552B8"
-            emissiveIntensity={hovered ? 0.5 : 0.2}
-            metalness={0.6}
-            roughness={0.25}
+            color="#06B6D4"
+            emissive="#06B6D4"
+            emissiveIntensity={hovered ? 0.45 : 0.2}
+            metalness={0.3}
+            roughness={0.22}
           />
         </mesh>
 
-        {/* Holographic ring */}
-        <mesh ref={holoRingRef} position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.32, 0.012, 12, 48]} />
-          <meshBasicMaterial color={hovered ? "#E7A9D2" : "#B69AFF"} />
+        <mesh ref={dishRef} position={[0, 1.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.28, 0.018, 12, 48]} />
+          <meshBasicMaterial color={hovered ? "#2563EB" : "#06B6D4"} />
         </mesh>
 
-        <Html position={[0, 1.48, 0]} center distanceFactor={7}>
+        <Html position={[0, 1.42, 0]} center distanceFactor={7}>
           <div
-            className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-all duration-200 ${
+            className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] shadow-md transition-all duration-200 ${
               hovered
-                ? "border-[#E7A9D2] bg-[#21153A]/95 text-[#F5F1FA]"
-                : "border-[#B69AFF]/30 bg-[#100D20]/80 text-[#C5BDD6]"
+                ? "border-[#06B6D4] bg-[#06B6D4] text-white"
+                : "border-[#11131A]/15 bg-white/95 text-[#11131A]"
             }`}
           >
-            Comm Console · Contact
+            Comms · Contact
           </div>
         </Html>
       </group>
 
-      {/* Left-back Beacon: Experience */}
-      <StationBeacon
-        position={[-3.3, 0, 1.1]}
+      {/* Left Station: Experience (Emerald) */}
+      <OrbitStation
+        position={[-2.8, 0, 0.85]}
         label="Timeline · Experience"
-        color="#B69AFF"
+        color="#10B981"
         onClick={() => onSelectPanel("experience")}
         reducedMotion={reducedMotion}
       />
 
-      {/* Right-back Beacon: Skills & Tech */}
-      <StationBeacon
-        position={[3.3, 0, 1.1]}
+      {/* Right Station: Skills (Amber) */}
+      <OrbitStation
+        position={[2.8, 0, 0.85]}
         label="Matrix · Skills"
-        color="#E7A9D2"
+        color="#F59E0B"
         onClick={() => onSelectPanel("skills")}
         reducedMotion={reducedMotion}
       />

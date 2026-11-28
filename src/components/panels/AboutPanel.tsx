@@ -18,11 +18,11 @@ export default function AboutPanel({ open, onClose }: AboutPanelProps) {
       title="From requirements to reliable products."
     >
       <div className="space-y-8">
-        <div className="space-y-4 text-base leading-relaxed text-[#C5BDD6] font-light">
-          <p className="text-lg sm:text-xl font-normal text-[#F5F1FA]">
+        <div className="space-y-4 text-base leading-relaxed text-[#474D5D]">
+          <p className="text-lg sm:text-xl font-medium text-[#11131A]">
             I&apos;m a Computer Science Engineering student focused on building
             thoughtful{" "}
-            <span className="text-[#B69AFF]">iOS applications</span> and
+            <span className="text-[#2563EB]">iOS applications</span> and
             reliable software.
           </p>
           <p>
@@ -39,54 +39,54 @@ export default function AboutPanel({ open, onClose }: AboutPanelProps) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#B69AFF]/15 bg-[#21153A]/45 p-4">
-            <div className="flex items-center gap-2 text-[#B69AFF]">
+          <div className="rounded-xl border border-[#2563EB]/20 bg-[#EFF6FF]/60 p-4">
+            <div className="flex items-center gap-2 text-[#2563EB]">
               <GraduationCap size={16} />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Education
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-medium text-[#F5F1FA]">
+            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
               {siteConfig.university}
             </p>
-            <p className="mt-1 text-xs text-[#C5BDD6]">
+            <p className="mt-1 text-xs text-[#474D5D]">
               Computer Science Engineering
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#B69AFF]/15 bg-[#21153A]/45 p-4">
-            <div className="flex items-center gap-2 text-[#E7A9D2]">
+          <div className="rounded-xl border border-[#F43F5E]/20 bg-[#FFF1F2]/60 p-4">
+            <div className="flex items-center gap-2 text-[#F43F5E]">
               <Smartphone size={16} />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Primary Focus
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-medium text-[#F5F1FA]">
+            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
               iOS &amp; SwiftUI
             </p>
-            <p className="mt-1 text-xs text-[#C5BDD6]">
+            <p className="mt-1 text-xs text-[#474D5D]">
               Offline-first &amp; native product engineering
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#B69AFF]/15 bg-[#21153A]/45 p-4">
-            <div className="flex items-center gap-2 text-[#B69AFF]">
+          <div className="rounded-xl border border-[#10B981]/20 bg-[#ECFDF5]/60 p-4">
+            <div className="flex items-center gap-2 text-[#10B981]">
               <Layers size={16} />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
                 Design Philosophy
               </span>
             </div>
-            <p className="mt-2.5 text-sm font-medium text-[#F5F1FA]">
+            <p className="mt-2.5 text-sm font-semibold text-[#11131A]">
               Clarity &amp; Accessibility
             </p>
-            <p className="mt-1 text-xs text-[#C5BDD6]">
+            <p className="mt-1 text-xs text-[#474D5D]">
               Calm hierarchy and purposeful interactions
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#B69AFF]/15 pt-6">
-          <p className="font-mono text-xs text-[#8C82A3]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#11131A]/10 pt-6">
+          <p className="font-mono text-xs text-[#6E7587]">
             Based in {siteConfig.location}
           </p>
           <a

@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design tokens — Cosmic Orbital Palette
-   Midnight black-purple (#100D20), Deep cosmic purple (#21153A),
-   Violet (#7552B8), Lavender (#B69AFF), Soft pink (#E7A9D2),
-   Muted white (#F5F1FA).
+   Design tokens — Vibrant Studio Daylight & Multi-Accent Palette
+   Warm Porcelain (#FAF8F5), Pure White (#FFFFFF), Deep Ink (#11131A),
+   Cobalt (#2563EB), Coral-Rose (#F43F5E), Emerald (#10B981), Amber (#F59E0B).
    ============================================================ */
 @layer base {
   :root {
-    --bg-primary: #100d20;
-    --bg-secondary: #16102c;
-    --bg-tertiary: #21153a;
-    --text-primary: #f5f1fa;
-    --text-secondary: #c5bdd6;
-    --text-tertiary: #8c82a3;
-    --text-accent: #b69aff;
-    --border-subtle: rgba(182, 154, 255, 0.16);
-    --border-glow: rgba(182, 154, 255, 0.36);
-    --nebula-lilac: #b69aff;
-    --nebula-lavender: #b69aff;
-    --nebula-violet: #7552b8;
-    --nebula-pink: #e7a9d2;
+    --bg-primary: #faf8f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1ede6;
+    --text-primary: #11131a;
+    --text-secondary: #474d5d;
+    --text-tertiary: #6e7587;
+    --text-accent: #2563eb;
+    --border-subtle: rgba(17, 19, 26, 0.1);
+    --border-glow: rgba(37, 99, 235, 0.32);
+    --nebula-lilac: #2563eb;
+    --nebula-lavender: #06b6d4;
+    --nebula-violet: #10b981;
+    --nebula-pink: #f43f5e;
+    --studio-amber: #f59e0b;
   }
 }
 
@@ -69,25 +69,25 @@ body {
 }
 
 ::selection {
-  background-color: var(--nebula-lilac);
-  color: var(--bg-primary);
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
 /* Visible, consistent focus ring for keyboard users */
 :focus-visible {
-  outline: 2px solid var(--nebula-lilac);
+  outline: 2px solid #2563eb;
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* Native <dialog> modal scroll containment (modern-web-guidance) */
+/* Native <dialog> modal scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: rgba(10, 7, 22, 0.72);
-  backdrop-filter: blur(10px);
+  background: rgba(17, 19, 26, 0.42);
+  backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -99,8 +99,8 @@ dialog::backdrop {
   z-index: 100;
   padding: 0.65rem 1rem;
   border-radius: 9999px;
-  background: var(--nebula-lilac);
-  color: var(--bg-primary);
+  background: #2563eb;
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -114,7 +114,7 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
-/* Subtle scrollbar for the dark theme */
+/* Clean light scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
 }
@@ -122,75 +122,71 @@ dialog::backdrop {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2b2147;
+  background: #d5cfc4;
   border-radius: 9999px;
   border: 2px solid var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #42326b;
+  background: #b6afa2;
 }
 
 /* ============================================================
    Shared component classes
    ============================================================ */
 @layer components {
-  /* Mono uppercase kicker label with accent tick */
   .kicker {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.22em;
+    font-weight: 600;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--nebula-lilac);
+    color: #2563eb;
   }
 
   .kicker::before {
     content: "";
     display: inline-block;
     width: 1.25rem;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #2563eb, #f43f5e);
   }
 
-  /* Serif + italic accent word used across display headings */
   .accent-word {
     font-family: var(--font-display);
     font-weight: 400;
     font-style: italic;
     letter-spacing: -0.01em;
-    color: var(--nebula-lilac);
+    background: linear-gradient(120deg, #2563eb 0%, #f43f5e 60%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  /* Hairline border color — for bordered containers/rows only. Does NOT paint
-     a background. Use .hairline-bg for thin divider lines. */
   .hairline {
-    border-color: rgba(182, 154, 255, 0.14);
+    border-color: rgba(17, 19, 26, 0.1);
   }
 
-  /* Fill for 1px divider rules */
   .hairline-bg {
-    background-color: rgba(182, 154, 255, 0.14);
+    background-color: rgba(17, 19, 26, 0.1);
   }
 
-  /* Raised surface card */
   .card {
-    background: linear-gradient(180deg, rgba(33, 21, 58, 0.55) 0%, rgba(16, 13, 32, 0.8) 100%);
-    border: 1px solid rgba(182, 154, 255, 0.14);
-    border-radius: 0.875rem;
-    box-shadow: inset 0 1px 0 rgba(245, 241, 250, 0.05);
+    background: #ffffff;
+    border: 1px solid rgba(17, 19, 26, 0.08);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(17, 19, 26, 0.04);
   }
 
-  /* Glass panel for 3D HUD & overlays */
   .hud-glass {
-    background: rgba(16, 13, 32, 0.78);
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(182, 154, 255, 0.18);
-    box-shadow: 0 20px 50px rgba(8, 5, 18, 0.6), inset 0 1px 0 rgba(245, 241, 250, 0.06);
+    border: 1px solid rgba(17, 19, 26, 0.1);
+    box-shadow: 0 12px 36px rgba(17, 19, 26, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .chip {
@@ -200,45 +196,45 @@ dialog::backdrop {
     padding: 0.375rem 0.75rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
+    font-weight: 500;
     letter-spacing: 0.04em;
-    color: var(--text-secondary);
-    background: rgba(182, 154, 255, 0.06);
-    border: 1px solid rgba(182, 154, 255, 0.16);
+    color: #11131a;
+    background: #f1ede6;
+    border: 1px solid rgba(17, 19, 26, 0.1);
     border-radius: 9999px;
     white-space: nowrap;
-    transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
   .chip:hover {
-    color: var(--text-primary);
-    border-color: var(--border-glow);
-    background: rgba(182, 154, 255, 0.12);
+    color: #2563eb;
+    border-color: rgba(37, 99, 235, 0.35);
+    background: #eff6ff;
   }
 
-  /* Primary action */
   .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.8125rem 1.5rem;
+    padding: 0.85rem 1.6rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     border-radius: 9999px;
-    color: var(--bg-primary);
-    background: linear-gradient(135deg, #b69aff 0%, #e7a9d2 100%);
-    box-shadow: inset 0 0 0 1px rgba(245, 241, 250, 0.35), 0 8px 24px rgba(117, 82, 184, 0.32);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease,
-      filter 0.3s ease;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #f43f5e 100%);
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.26);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease,
+      filter 0.25s ease;
   }
 
   .btn-primary:hover {
     transform: translateY(-2px);
     filter: brightness(1.06);
-    box-shadow: inset 0 0 0 1px rgba(245, 241, 250, 0.5), 0 12px 32px rgba(182, 154, 255, 0.36);
+    box-shadow: 0 14px 32px rgba(37, 99, 235, 0.34);
   }
 
   .btn-ghost {
@@ -246,27 +242,28 @@ dialog::backdrop {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.8125rem 1.5rem;
+    padding: 0.85rem 1.6rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     border-radius: 9999px;
-    color: var(--text-primary);
-    background: rgba(33, 21, 58, 0.45);
-    border: 1px solid rgba(182, 154, 255, 0.22);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease,
-      border-color 0.3s ease, color 0.3s ease;
+    color: #11131a;
+    background: #ffffff;
+    border: 1px solid rgba(17, 19, 26, 0.14);
+    box-shadow: 0 4px 14px rgba(17, 19, 26, 0.05);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease,
+      border-color 0.25s ease, color 0.25s ease;
   }
 
   .btn-ghost:hover {
     transform: translateY(-2px);
-    border-color: rgba(182, 154, 255, 0.5);
-    background: rgba(117, 82, 184, 0.22);
+    border-color: #2563eb;
+    color: #2563eb;
+    background: #f8faff;
   }
 
-  /* Horizontal screenshot strip: scrollable with snap, no visible scrollbar */
   .no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -277,36 +274,34 @@ dialog::backdrop {
     display: none;
   }
 
-  /* Hover lift + glow for gallery devices */
   .gallery-device {
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
   }
 
   .gallery-device:hover {
     transform: translateY(-10px);
-    filter: drop-shadow(0 24px 44px rgba(182, 154, 255, 0.22));
+    filter: drop-shadow(0 24px 36px rgba(37, 99, 235, 0.16));
   }
 
-  /* Numbered index label (editorial section markers) */
   .index-label {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.18em;
-    color: var(--text-tertiary);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #6e7587;
   }
 
-  /* Shared editorial type treatments */
   .display {
     font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 1.03;
+    line-height: 1.04;
     text-wrap: balance;
     color: var(--text-primary);
   }
 
   .lede {
     max-width: 38rem;
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.65;
     color: var(--text-secondary);
     text-wrap: pretty;
@@ -315,7 +310,8 @@ dialog::backdrop {
   .meta {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.18em;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text-tertiary);
   }

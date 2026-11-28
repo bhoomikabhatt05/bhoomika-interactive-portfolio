@@ -16,29 +16,33 @@ export default function Skills() {
         />
 
         <div className="mt-16 md:mt-20">
-          {organizedSkillGroups.map((group, i) => (
-            <Reveal key={group.title} delay={i * 60}>
-              <div className="grid gap-6 border-t hairline py-9 sm:grid-cols-12 sm:gap-8">
-                <div className="sm:col-span-4">
-                  <span className="index-label">{group.number}</span>
-                  <h3 className="mt-2.5 text-base font-semibold tracking-tight text-text-primary">
-                    {group.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-text-tertiary font-light">
-                    {group.description}
-                  </p>
-                </div>
+          {organizedSkillGroups.map((group, i) => {
+            const colors = ["#2563EB", "#F43F5E", "#10B981", "#F59E0B", "#06B6D4"];
+            const color = colors[i % colors.length];
+            return (
+              <Reveal key={group.title} delay={i * 60}>
+                <div className="grid gap-6 border-t hairline py-9 sm:grid-cols-12 sm:gap-8">
+                  <div className="sm:col-span-4">
+                    <span className="index-label" style={{ color }}>{group.number}</span>
+                    <h3 className="mt-2.5 text-base font-semibold tracking-tight text-text-primary">
+                      {group.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-text-tertiary font-light">
+                      {group.description}
+                    </p>
+                  </div>
 
-                <div className="sm:col-span-8 flex flex-wrap items-start gap-2.5">
-                  {group.skills.map((skill) => (
-                    <span key={skill} className="chip">
-                      {skill}
-                    </span>
-                  ))}
+                  <div className="sm:col-span-8 flex flex-wrap items-start gap-2.5">
+                    {group.skills.map((skill) => (
+                      <span key={skill} className="chip">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

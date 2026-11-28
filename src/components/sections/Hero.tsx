@@ -149,7 +149,7 @@ export default function Hero() {
                 <span className="w-1.5 h-1.5 rounded-full bg-nebula-lilac opacity-80" />
               </div>
 
-              <dl className="divide-y divide-white/[0.05]">
+              <dl className="divide-y divide-[#11131A]/10">
                 {profileFacts.map((fact) => (
                   <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3.5">
                     <dt className="text-[11px] font-mono tracking-[0.14em] uppercase text-text-tertiary shrink-0">
@@ -184,7 +184,7 @@ export default function Hero() {
         <span className="text-[9px] font-mono tracking-[0.3em] text-text-tertiary uppercase">
           Scroll
         </span>
-        <span className="relative block h-10 w-px bg-white/[0.12] overflow-hidden" aria-hidden="true">
+        <span className="relative block h-10 w-px bg-[#11131A]/15 overflow-hidden" aria-hidden="true">
           <motion.span
             animate={reduce ? {} : { y: [-16, 16] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}

@@ -13,122 +13,118 @@ export default function SpaceEnvironment({
   reducedMotion,
   isTablet,
 }: SpaceEnvironmentProps) {
-  const starsRef = useRef<THREE.Points>(null);
-  const planetRef = useRef<THREE.Group>(null);
+  const motesRef = useRef<THREE.Points>(null);
+  const sunRef = useRef<THREE.Group>(null);
 
-  const starCount = isTablet ? 420 : 850;
+  const moteCount = isTablet ? 240 : 480;
 
-  const starPositions = useMemo(() => {
-    const positions = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      // Deterministic pseudo-random distribution for consistent SSR/CSR
-      const seed1 = Math.sin(i * 12.9898) * 43758.5453;
-      const seed2 = Math.sin(i * 78.233) * 43758.5453;
-      const seed3 = Math.sin(i * 39.425) * 43758.5453;
-      const rx = seed1 - Math.floor(seed1);
-      const ry = seed2 - Math.floor(seed2);
-      const rz = seed3 - Math.floor(seed3);
+  const { positions, colors } = useMemo(() => {
+    const pos = new Float32Array(moteCount * 3);
+    const col = new Float32Array(moteCount * 3);
+    const palette = [
+      new THREE.Color("#2563EB"),
+      new THREE.Color("#F43F5E"),
+      new THREE.Color("#10B981"),
+      new THREE.Color("#F59E0B"),
+      new THREE.Color("#06B6D4"),
+      new THREE.Color("#FFFFFF"),
+    ];
 
-      const radius = 14 + rx * 28;
+    for (let i = 0; i < moteCount; i++) {
+      const s1 = Math.sin(i * 12.9898) * 43758.5453;
+      const s2 = Math.sin(i * 78.233) * 43758.5453;
+      const s3 = Math.sin(i * 39.425) * 43758.5453;
+      const rx = s1 - Math.floor(s1);
+      const ry = s2 - Math.floor(s2);
+      const rz = s3 - Math.floor(s3);
+
+      const radius = 9 + rx * 18;
       const theta = ry * Math.PI * 2;
       const phi = Math.acos(2 * rz - 1);
 
-      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = radius * Math.cos(phi);
-    }
-    return positions;
-  }, [starCount]);
+      pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+      pos[i * 3 + 2] = radius * Math.cos(phi);
 
-  useFrame((_, delta) => {
-    if (reducedMotion) return;
-    if (starsRef.current) {
-      starsRef.current.rotation.y += delta * 0.012;
+      const c = palette[i % palette.length];
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
     }
-    if (planetRef.current) {
-      planetRef.current.rotation.y += delta * 0.035;
+    return { positions: pos, colors: col };
+  }, [moteCount]);
+
+  useFrame(({ clock }, delta) => {
+    if (reducedMotion) return;
+    if (motesRef.current) {
+      motesRef.current.rotation.y += delta * 0.015;
+    }
+    if (sunRef.current) {
+      sunRef.current.rotation.y += delta * 0.12;
+      sunRef.current.position.y = 3.2 + Math.sin(clock.getElapsedTime() * 0.7) * 0.12;
     }
   });
 
   return (
     <group>
-      {/* Cosmic background & depth fog */}
-      <color attach="background" args={["#100D20"]} />
-      <fog attach="fog" args={["#100D20", 12, 34]} />
+      <fog attach="fog" args={["#E0F2FE", 16, 42]} />
 
-      {/* Atmospheric lighting */}
-      <ambientLight intensity={0.45} color="#B69AFF" />
-      <directionalLight
-        position={[5, 7, 5]}
-        intensity={1.35}
-        color="#F5F1FA"
-      />
-      <pointLight position={[-4, 3.2, -2]} intensity={2.2} distance={14} color="#B69AFF" />
-      <pointLight position={[4, 2.5, -1.5]} intensity={1.8} distance={14} color="#E7A9D2" />
-      <pointLight position={[0, 1.2, 3]} intensity={1.4} distance={10} color="#7552B8" />
+      {/* Bright playful studio + solar lighting */}
+      <hemisphereLight args={["#FFFFFF", "#CBD5E1", 1.25]} />
+      <directionalLight position={[6, 10, 7]} intensity={1.55} color="#FFFBEB" />
+      <directionalLight position={[-6, 5, -3]} intensity={0.75} color="#BAE6FD" />
+      <pointLight position={[0, 3.2, -3]} intensity={1.8} distance={16} color="#F59E0B" />
 
-      {/* Subtle starfield */}
-      <points ref={starsRef}>
+      {/* Colorful floating solar motes */}
+      <points ref={motesRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[starPositions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.075}
-          color="#F5F1FA"
+          size={0.12}
+          vertexColors
           transparent
-          opacity={0.72}
+          opacity={0.85}
           sizeAttenuation
         />
       </points>
 
-      {/* Distant ringed planet visible through the panoramic window */}
-      <group ref={planetRef} position={[0, 2.8, -15]}>
+      {/* Central Glowing Solar Core in the sky behind the Robo-Island */}
+      <group ref={sunRef} position={[0, 3.2, -5.2]}>
         <mesh>
-          <sphereGeometry args={[3.1, 36, 36]} />
+          <sphereGeometry args={[1.45, 36, 36]} />
           <meshStandardMaterial
-            color="#21153A"
-            emissive="#7552B8"
-            emissiveIntensity={0.28}
-            roughness={0.72}
-            metalness={0.18}
+            color="#F59E0B"
+            emissive="#F97316"
+            emissiveIntensity={0.65}
+            roughness={0.25}
           />
         </mesh>
-
-        {/* Atmospheric rim halo */}
-        <mesh scale={1.06}>
-          <sphereGeometry args={[3.1, 32, 32]} />
-          <meshBasicMaterial
-            color="#B69AFF"
-            transparent
-            opacity={0.09}
-            side={THREE.BackSide}
-          />
+        {/* Inner solar halo */}
+        <mesh scale={1.16}>
+          <sphereGeometry args={[1.45, 32, 32]} />
+          <meshBasicMaterial color="#FDE68A" transparent opacity={0.28} />
         </mesh>
-
-        {/* Planetary ring */}
-        <mesh rotation={[Math.PI * 0.42, 0.2, 0.15]}>
-          <ringGeometry args={[4.1, 5.7, 64]} />
-          <meshBasicMaterial
-            color="#E7A9D2"
-            transparent
-            opacity={0.28}
-            side={THREE.DoubleSide}
-          />
+        {/* Tilted orbital rings around the Sun */}
+        <mesh rotation={[Math.PI * 0.42, 0.2, 0]}>
+          <torusGeometry args={[2.35, 0.04, 14, 72]} />
+          <meshStandardMaterial color="#F43F5E" emissive="#F43F5E" emissiveIntensity={0.35} />
+        </mesh>
+        <mesh rotation={[-Math.PI * 0.35, -0.25, 0.2]}>
+          <torusGeometry args={[2.85, 0.03, 14, 72]} />
+          <meshStandardMaterial color="#06B6D4" emissive="#06B6D4" emissiveIntensity={0.35} />
         </mesh>
       </group>
 
-      {/* Secondary distant moonlet */}
-      <mesh position={[-8.5, 4.6, -18]}>
-        <sphereGeometry args={[0.85, 24, 24]} />
-        <meshStandardMaterial
-          color="#7552B8"
-          emissive="#B69AFF"
-          emissiveIntensity={0.35}
-          roughness={0.5}
-        />
+      {/* Distant playful pastel planets */}
+      <mesh position={[-6.8, 4.2, -9.5]}>
+        <sphereGeometry args={[0.7, 24, 24]} />
+        <meshStandardMaterial color="#10B981" roughness={0.3} />
+      </mesh>
+      <mesh position={[7.2, 3.8, -10.5]}>
+        <sphereGeometry args={[0.9, 24, 24]} />
+        <meshStandardMaterial color="#8B5CF6" roughness={0.3} />
       </mesh>
     </group>
   );

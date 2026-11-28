@@ -47,6 +47,8 @@ export default function UniverseExperience({
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
 
+  const visibleProjects = projects.filter((p) => p.public);
+
   useEffect(() => {
     const updateViewport = () => {
       const w = window.innerWidth;
@@ -86,17 +88,17 @@ export default function UniverseExperience({
   const show2DOrbital = isMobile || webglUnavailable;
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#100D20] text-[#F5F1FA]">
+    <div className="relative min-h-dvh w-full bg-[#FAF8F5] text-[#11131A]">
       {/* Top HUD Bar */}
       <header className="fixed top-0 left-0 right-0 z-30 px-4 py-3 sm:px-6 sm:py-4 pointer-events-none">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
           <div className="pointer-events-auto flex items-center gap-3 rounded-full hud-glass px-4 py-2">
-            <span className="h-2 w-2 rounded-full bg-[#B69AFF] shadow-[0_0_10px_#B69AFF]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#F5F1FA]">
+            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#F43F5E]" />
+            <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#11131A]">
               {siteConfig.name}
             </span>
-            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#8C82A3]">
-              · Orbital Station
+            <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E7587]">
+              · Interactive Studio
             </span>
           </div>
 
@@ -108,7 +110,7 @@ export default function UniverseExperience({
                   onClick={() => setMotionPaused((p) => !p)}
                   aria-label={motionPaused ? "Resume 3D motion" : "Pause 3D motion"}
                   title={motionPaused ? "Resume motion" : "Pause motion"}
-                  className="hud-glass rounded-full p-2.5 text-[#C5BDD6] hover:text-[#F5F1FA] hover:border-[#B69AFF]/50 transition-colors cursor-pointer"
+                  className="hud-glass rounded-full p-2.5 text-[#474D5D] hover:text-[#2563EB] transition-colors cursor-pointer"
                 >
                   {motionPaused ? <Play size={14} /> : <Pause size={14} />}
                 </button>
@@ -118,7 +120,7 @@ export default function UniverseExperience({
                   onClick={handleResetView}
                   aria-label="Reset camera view"
                   title="Reset view"
-                  className="hud-glass rounded-full p-2.5 text-[#C5BDD6] hover:text-[#F5F1FA] hover:border-[#B69AFF]/50 transition-colors cursor-pointer"
+                  className="hud-glass rounded-full p-2.5 text-[#474D5D] hover:text-[#2563EB] transition-colors cursor-pointer"
                 >
                   <RotateCcw size={14} />
                 </button>
@@ -128,9 +130,9 @@ export default function UniverseExperience({
             <button
               type="button"
               onClick={onSwitchToClassic}
-              className="hud-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#F5F1FA] hover:border-[#E7A9D2]/60 transition-colors cursor-pointer"
+              className="hud-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#11131A] hover:text-[#2563EB] transition-colors cursor-pointer"
             >
-              <Layers size={13} className="text-[#B69AFF]" />
+              <Layers size={13} className="text-[#2563EB]" />
               <span>Classic View</span>
             </button>
           </div>
@@ -140,7 +142,7 @@ export default function UniverseExperience({
       {/* Main 3D Scene or Intentional 2D Mobile/Fallback View */}
       {show2DOrbital ? (
         <MobileOrbitalView
-          projects={projects}
+          projects={visibleProjects}
           webglUnavailable={webglUnavailable}
           onSelectPanel={handleSelectPanel}
           onSelectProject={handleSelectProject}
@@ -148,7 +150,7 @@ export default function UniverseExperience({
         />
       ) : (
         <UniverseCanvas
-          projects={projects}
+          projects={visibleProjects}
           activeTarget={activeTarget}
           selectedProjectId={selectedProject?.id ?? null}
           reducedMotion={effectiveReducedMotion}
@@ -162,41 +164,41 @@ export default function UniverseExperience({
 
       {/* Subtle interaction hint on desktop */}
       {!show2DOrbital && !activePanel && !selectedProject && (
-        <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-20 hidden sm:block">
-          <p className="rounded-full border border-[#B69AFF]/15 bg-[#100D20]/70 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#C5BDD6] backdrop-blur-md">
-            Click any 3D object or use the dock below · Drag to orbit
+        <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-20 hidden md:block">
+          <p className="rounded-full border border-[#11131A]/10 bg-white/85 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#474D5D] shadow-sm backdrop-blur-md">
+            Click any 3D station or use the dock below · Drag to orbit
           </p>
         </div>
       )}
 
-      {/* Bottom Accessible Navigation Dock */}
+      {/* Bottom Accessible Navigation Dock (hidden on mobile where MobileOrbitalView cards handle navigation) */}
       <nav
         aria-label="Universe Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-fit"
+        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden md:block max-w-fit"
       >
         <div className="relative">
           {projectsMenuOpen && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl hud-glass p-2 shadow-2xl">
-              <p className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8C82A3]">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-72 rounded-2xl hud-glass p-2 shadow-xl">
+              <p className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587]">
                 Select Project
               </p>
-              {projects.map((p) => (
+              {visibleProjects.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectProject(p)}
-                  className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#21153A]/80 cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#F1EDE6] cursor-pointer"
                 >
                   <div>
-                    <p className="font-semibold text-[#F5F1FA]">
+                    <p className="font-semibold text-[#11131A]">
                       {p.number} · {p.title}
                     </p>
-                    <p className="text-[11px] text-[#8C82A3] truncate max-w-[190px]">
+                    <p className="text-[11px] text-[#6E7587] truncate max-w-[190px]">
                       {p.statusLabel}
                     </p>
                   </div>
                   <span
-                    className="h-2 w-2 rounded-full shrink-0"
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: p.accentColor }}
                   />
                 </button>
@@ -204,15 +206,15 @@ export default function UniverseExperience({
             </div>
           )}
 
-          <div className="hud-glass flex items-center justify-center gap-1 sm:gap-1.5 rounded-full p-1.5 overflow-x-auto no-scrollbar">
+          <div className="hud-glass flex items-center justify-center gap-1.5 rounded-full p-1.5">
             <button
               type="button"
               onClick={() => handleSelectPanel("about")}
               aria-pressed={activePanel === "about"}
-              className={`inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "about"
-                  ? "bg-[#B69AFF] text-[#100D20] font-semibold"
-                  : "text-[#C5BDD6] hover:text-[#F5F1FA] hover:bg-[#21153A]/70"
+                  ? "bg-[#2563EB] text-white"
+                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
               }`}
             >
               <User size={13} />
@@ -223,10 +225,10 @@ export default function UniverseExperience({
               type="button"
               onClick={() => setProjectsMenuOpen((o) => !o)}
               aria-expanded={projectsMenuOpen}
-              className={`inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 selectedProject || projectsMenuOpen
-                  ? "bg-[#E7A9D2] text-[#100D20] font-semibold"
-                  : "text-[#C5BDD6] hover:text-[#F5F1FA] hover:bg-[#21153A]/70"
+                  ? "bg-[#F43F5E] text-white"
+                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
               }`}
             >
               <FolderKanban size={13} />
@@ -237,24 +239,24 @@ export default function UniverseExperience({
               type="button"
               onClick={() => handleSelectPanel("experience")}
               aria-pressed={activePanel === "experience"}
-              className={`inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "experience"
-                  ? "bg-[#B69AFF] text-[#100D20] font-semibold"
-                  : "text-[#C5BDD6] hover:text-[#F5F1FA] hover:bg-[#21153A]/70"
+                  ? "bg-[#10B981] text-white"
+                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
               }`}
             >
               <Briefcase size={13} />
-              <span className="hidden xs:inline sm:inline">Experience</span>
+              <span>Experience</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleSelectPanel("skills")}
               aria-pressed={activePanel === "skills"}
-              className={`inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "skills"
-                  ? "bg-[#B69AFF] text-[#100D20] font-semibold"
-                  : "text-[#C5BDD6] hover:text-[#F5F1FA] hover:bg-[#21153A]/70"
+                  ? "bg-[#F59E0B] text-white"
+                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
               }`}
             >
               <Cpu size={13} />
@@ -265,10 +267,10 @@ export default function UniverseExperience({
               type="button"
               onClick={() => handleSelectPanel("contact")}
               aria-pressed={activePanel === "contact"}
-              className={`inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 activePanel === "contact"
-                  ? "bg-[#B69AFF] text-[#100D20] font-semibold"
-                  : "text-[#C5BDD6] hover:text-[#F5F1FA] hover:bg-[#21153A]/70"
+                  ? "bg-[#06B6D4] text-white"
+                  : "text-[#474D5D] hover:text-[#11131A] hover:bg-[#F1EDE6]"
               }`}
             >
               <Mail size={13} />

@@ -16,6 +16,7 @@ const channels = [
     value: siteConfig.email,
     href: `mailto:${siteConfig.email}`,
     external: false,
+    color: "#2563EB",
     Icon: Mail,
   },
   {
@@ -23,6 +24,7 @@ const channels = [
     value: "linkedin.com/in/bhoomika-bhatt",
     href: siteConfig.linkedinUrl,
     external: true,
+    color: "#06B6D4",
     Icon: LinkedinIcon,
   },
   {
@@ -30,6 +32,7 @@ const channels = [
     value: "github.com/bhoomikabhatt05",
     href: siteConfig.githubUrl,
     external: true,
+    color: "#11131A",
     Icon: GithubIcon,
   },
   {
@@ -37,6 +40,7 @@ const channels = [
     value: "View / Download PDF",
     href: siteConfig.resumeUrl,
     external: true,
+    color: "#F43F5E",
     Icon: FileDown,
   },
 ];
@@ -50,13 +54,13 @@ export default function ContactPanel({ open, onClose }: ContactPanelProps) {
       title="Let's build something useful."
       maxWidthClass="max-w-2xl"
     >
-      <p className="text-sm sm:text-base text-[#C5BDD6] font-light leading-relaxed">
+      <p className="text-sm sm:text-base text-[#474D5D] leading-relaxed">
         I&apos;m based in {siteConfig.location} and open to internships,
         graduate roles, iOS development opportunities, and product-focused
         software engineering.
       </p>
 
-      <div className="mt-6 divide-y divide-[#B69AFF]/15 border-t border-b border-[#B69AFF]/15">
+      <div className="mt-6 divide-y divide-[#11131A]/10 border-t border-b border-[#11131A]/10">
         {channels.map((ch) => {
           const Icon = ch.Icon;
           return (
@@ -66,24 +70,27 @@ export default function ContactPanel({ open, onClose }: ContactPanelProps) {
               {...(ch.external
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
-              className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-[#21153A]/35 px-2 -mx-2 rounded-lg"
+              className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-[#FAF8F5] px-2 -mx-2 rounded-lg"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B69AFF]/20 bg-[#21153A]/70 text-[#B69AFF] group-hover:border-[#E7A9D2]/50 group-hover:text-[#E7A9D2] transition-colors">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#11131A]/10 bg-[#FAF8F5] transition-colors"
+                  style={{ color: ch.color }}
+                >
                   <Icon size={17} />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8C82A3]">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E7587]">
                     {ch.label}
                   </p>
-                  <p className="truncate text-sm font-medium text-[#F5F1FA]">
+                  <p className="truncate text-sm font-semibold text-[#11131A] group-hover:text-[#2563EB] transition-colors">
                     {ch.value}
                   </p>
                 </div>
               </div>
               <ArrowUpRight
                 size={16}
-                className="shrink-0 text-[#8C82A3] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#B69AFF]"
+                className="shrink-0 text-[#6E7587] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2563EB]"
               />
             </a>
           );

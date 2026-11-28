@@ -19,7 +19,7 @@ export default function SocialLinks({
         href={siteConfig.githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-white/[0.05] rounded-lg transition-all"
+        className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-[#11131A]/5 rounded-lg transition-all"
         aria-label="GitHub Profile"
       >
         <GithubIcon size={iconSize} />
@@ -28,7 +28,7 @@ export default function SocialLinks({
         href={siteConfig.linkedinUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-white/[0.05] rounded-lg transition-all"
+        className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-[#11131A]/5 rounded-lg transition-all"
         aria-label="LinkedIn Profile"
       >
         <LinkedinIcon size={iconSize} />
@@ -36,7 +36,7 @@ export default function SocialLinks({
       {showEmail && (
         <a
           href={`mailto:${siteConfig.email}`}
-          className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-white/[0.05] rounded-lg transition-all"
+          className="p-1.5 text-text-secondary hover:text-nebula-lilac hover:bg-[#11131A]/5 rounded-lg transition-all"
           aria-label="Send Email"
         >
           <Mail size={iconSize} />

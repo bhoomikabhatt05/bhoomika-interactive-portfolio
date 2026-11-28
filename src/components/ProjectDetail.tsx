@@ -10,7 +10,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScreenTrio from "@/components/projects/ScreenTrio";
 import ProjectGallery from "@/components/projects/ProjectGallery";
-import LogoIdentity from "@/components/projects/LogoIdentity";
 import { ProjectData, projects } from "@/data/projects";
 
 const techIconMap: Record<string, typeof Sparkles> = {
@@ -114,9 +113,27 @@ function ProjectDetailInner({ project }: { project: ProjectData }) {
                   variants={fadeIn}
                   initial="hidden"
                   animate="visible"
-                  className="lg:col-span-6"
+                  className="lg:col-span-6 lg:order-2"
                 >
-                  <LogoIdentity project={project} priority className="w-full" />
+                  <div className="card p-7 sm:p-8 border-[#2563EB]/20 bg-gradient-to-br from-[#EFF6FF] via-white to-[#FFF1F2]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
+                      Core Product Capabilities
+                    </p>
+                    <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                      {cs.features.map((feat) => (
+                        <li
+                          key={feat}
+                          className="rounded-xl border border-[#11131A]/8 bg-white px-3.5 py-2.5 text-xs font-medium text-[#11131A] shadow-xs flex items-center gap-2"
+                        >
+                          <span
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: project.accentColor }}
+                          />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </motion.div>
 
                 <motion.div
@@ -124,7 +141,7 @@ function ProjectDetailInner({ project }: { project: ProjectData }) {
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: 0.1 }}
-                  className="lg:col-span-6"
+                  className="lg:col-span-6 lg:order-1"
                 >
                   <HeroMeta project={project} />
                 </motion.div>
@@ -401,7 +418,7 @@ function ProjectDetailInner({ project }: { project: ProjectData }) {
                 </Link>
               )}
               {prevProject && nextProject && (
-                <span className="text-white/[0.14]" aria-hidden="true">
+                <span className="text-[#11131A]/20" aria-hidden="true">
                   /
                 </span>
               )}

@@ -57,7 +57,7 @@ function PortfolioShell() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#100D20]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#FAF8F5]" />}>
       <PortfolioShell />
     </Suspense>
   );
