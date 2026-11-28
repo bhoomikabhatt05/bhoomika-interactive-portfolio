@@ -19,6 +19,7 @@ export default function InteractionManager({
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const isAnimating = useRef(false);
+  const userInteracted = useRef(false);
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS.overview.position));
   const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS.overview.target));
 
@@ -26,6 +27,9 @@ export default function InteractionManager({
     const preset = CAMERA_PRESETS[activeTarget] ?? CAMERA_PRESETS.overview;
     desiredPos.current.set(...preset.position);
     desiredTarget.current.set(...preset.target);
+    if (activeTarget === "overview") {
+      userInteracted.current = false;
+    }
 
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
@@ -52,6 +56,13 @@ export default function InteractionManager({
       ) {
         isAnimating.current = false;
       }
+    } else if (!reducedMotion && !userInteracted.current && activeTarget === "overview" && controlsRef.current) {
+      // Subtle anime establishing-shot breathing drift
+      const t = state.clock.getElapsedTime();
+      const base = CAMERA_PRESETS.overview.position;
+      state.camera.position.x = base[0] + Math.sin(t * 0.35) * 0.04;
+      state.camera.position.y = base[1] + Math.cos(t * 0.45) * 0.02;
+      controlsRef.current.update();
     }
 
     // Strict inside-room camera bounds for 6.4m x 5.8m room
@@ -76,6 +87,7 @@ export default function InteractionManager({
       maxAzimuthAngle={Math.PI * 0.55}
       onStart={() => {
         isAnimating.current = false;
+        userInteracted.current = true;
       }}
     />
   );

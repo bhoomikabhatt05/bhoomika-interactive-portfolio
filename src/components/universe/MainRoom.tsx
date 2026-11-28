@@ -75,6 +75,8 @@ function createLanternShadeGeometry(): THREE.LatheGeometry {
 export default function MainRoom({ reducedMotion }: MainRoomProps) {
   const curtainLRef = useRef<THREE.Mesh>(null);
   const curtainRRef = useRef<THREE.Mesh>(null);
+  const lanternRef = useRef<THREE.Group>(null);
+  const plantRef = useRef<THREE.Group>(null);
 
   const floorTex = useMemo(() => createHoneyOakFloorTextures(), []);
   const wallTex = useMemo(() => createAnimeWallpaperTexture(), []);
@@ -159,10 +161,19 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
     if (reducedMotion) return;
     const t = state.clock.getElapsedTime();
     if (curtainLRef.current) {
-      curtainLRef.current.rotation.z = Math.sin(t * 0.65) * 0.012;
+      curtainLRef.current.rotation.z = Math.sin(t * 0.75) * 0.016;
+      curtainLRef.current.rotation.y = Math.sin(t * 0.55) * 0.025;
     }
     if (curtainRRef.current) {
-      curtainRRef.current.rotation.z = Math.sin(t * 0.65 + 1.0) * 0.012;
+      curtainRRef.current.rotation.z = Math.sin(t * 0.75 + 1.0) * 0.016;
+      curtainRRef.current.rotation.y = Math.sin(t * 0.55 + 0.8) * 0.025;
+    }
+    if (lanternRef.current) {
+      lanternRef.current.rotation.z = Math.sin(t * 0.85) * 0.022;
+      lanternRef.current.rotation.x = Math.cos(t * 0.65) * 0.014;
+    }
+    if (plantRef.current) {
+      plantRef.current.rotation.z = Math.sin(t * 1.1) * 0.025;
     }
   });
 
@@ -295,7 +306,7 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
       </mesh>
 
       {/* ==================== FLOOR PLANT IN CERAMIC POT ==================== */}
-      <group position={[-2.75, 0, -1.95]}>
+      <group ref={plantRef} position={[-2.75, 0, -1.95]}>
         <mesh geometry={potGeo} castShadow receiveShadow>
           <meshStandardMaterial color="#E6DDD0" roughness={0.65} />
         </mesh>
@@ -329,7 +340,7 @@ export default function MainRoom({ reducedMotion }: MainRoomProps) {
           </mesh>
         ))}
         {/* Retro Paper-Lantern Pendant Lamp */}
-        <group position={[0.15, -0.42, 0.1]}>
+        <group ref={lanternRef} position={[0.15, -0.42, 0.1]}>
           <mesh position={[0, 0.3, 0]}>
             <cylinderGeometry args={[0.008, 0.008, 0.42, 8]} />
             <meshStandardMaterial color="#2D242C" />

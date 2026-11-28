@@ -86,6 +86,20 @@ const skyFragmentShader = /* glsl */ `
       col += vec3(1.0, 0.98, 0.94) * smoothstep(0.32, 0.0, length(f)) * twinkle;
     }
 
+    // Occasional anime shooting star gliding across upper twilight sky
+    float meteorCycle = mod(uTime * 0.22, 1.0);
+    if (meteorCycle < 0.28) {
+      float p = meteorCycle / 0.28;
+      vec2 head = vec2(0.18 + p * 0.52, 0.88 - p * 0.24);
+      vec2 dir = normalize(vec2(0.52, -0.24));
+      vec2 toUv = uv - head;
+      float proj = dot(toUv, -dir);
+      float perp = length(toUv + dir * clamp(proj, 0.0, 0.14));
+      float streak = smoothstep(0.004, 0.0, perp) * smoothstep(0.14, 0.0, proj) * step(0.0, proj);
+      float fade = sin(p * 3.14159);
+      col += vec3(1.0, 0.94, 0.85) * streak * fade * 1.3;
+    }
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -150,6 +164,7 @@ export default function SpaceEnvironment({
   const skyUniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
   const skyMatRef = useRef<THREE.ShaderMaterial>(null);
   const dustRef = useRef<THREE.Points>(null);
+  const shaftRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const farCityTex = useMemo(() => createCityLayerTexture(1, "#2A2542", 0.25), []);
   const midCityTex = useMemo(() => createCityLayerTexture(2, "#1E1B33", 0.34), []);
@@ -182,8 +197,11 @@ export default function SpaceEnvironment({
       skyMatRef.current.uniforms.uTime.value = t;
     }
     if (dustRef.current) {
-      dustRef.current.rotation.y = Math.sin(t * 0.05) * 0.04;
-      dustRef.current.position.y = Math.sin(t * 0.22) * 0.03;
+      dustRef.current.rotation.y = Math.sin(t * 0.07) * 0.06;
+      dustRef.current.position.y = Math.sin(t * 0.35) * 0.045;
+    }
+    if (shaftRef.current) {
+      shaftRef.current.opacity = 0.05 + Math.sin(t * 0.65) * 0.015;
     }
   });
 
@@ -268,6 +286,7 @@ export default function SpaceEnvironment({
       <mesh position={[-1.95, 1.3, -0.25]} rotation={[0, 0, -0.68]}>
         <planeGeometry args={[2.6, 3.2]} />
         <meshBasicMaterial
+          ref={shaftRef}
           color="#F5D0C5"
           transparent
           opacity={0.055}

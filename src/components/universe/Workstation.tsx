@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { PanelType } from "./types";
@@ -9,6 +10,7 @@ import { createCorkboardTexture } from "./roomMaterials";
 interface WorkstationProps {
   onSelectPanel: (panel: Exclude<PanelType, null>) => void;
   onOpenProjects: () => void;
+  reducedMotion?: boolean;
 }
 
 function createMugGeometry(): THREE.LatheGeometry {
@@ -27,8 +29,11 @@ function createMugGeometry(): THREE.LatheGeometry {
 export default function Workstation({
   onSelectPanel,
   onOpenProjects,
+  reducedMotion = false,
 }: WorkstationProps) {
   const [hoveredTarget, setHoveredTarget] = useState<string | null>(null);
+  const steamRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const cursorRef = useRef<THREE.Mesh>(null);
 
   const mugGeo = useMemo(() => createMugGeometry(), []);
   const corkTex = useMemo(() => createCorkboardTexture(), []);
@@ -226,6 +231,24 @@ export default function Workstation({
     document.body.style.cursor = target ? "pointer" : "auto";
   };
 
+  useFrame((state) => {
+    if (reducedMotion) return;
+    const t = state.clock.getElapsedTime();
+    steamRefs.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      const cycle = (t * 0.35 + i * 0.33) % 1;
+      mesh.position.y = 0.095 + cycle * 0.16;
+      mesh.position.x = Math.sin(t * 2.2 + i * 2.0) * 0.012;
+      const s = 0.65 + cycle * 0.9;
+      mesh.scale.setScalar(s);
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = Math.sin(cycle * Math.PI) * 0.28;
+    });
+    if (cursorRef.current) {
+      cursorRef.current.visible = Math.floor(t * 2.0) % 2 === 0;
+    }
+  });
+
   return (
     <group>
       {/* ==================== HONEY OAK STUDY DESK (Back-Right) ==================== */}
@@ -253,7 +276,7 @@ export default function Workstation({
           <meshStandardMaterial color="#EDE2D3" roughness={0.4} />
         </mesh>
 
-        {/* Ceramic Coffee Mug */}
+        {/* Ceramic Coffee Mug with Rising Steam */}
         <group position={[0.75, 0.768, 0.18]}>
           <mesh geometry={mugGeo} castShadow>
             <meshStandardMaterial color="#EDE2D3" roughness={0.38} />
@@ -261,6 +284,18 @@ export default function Workstation({
           <mesh geometry={mugHandleGeo}>
             <meshStandardMaterial color="#EDE2D3" roughness={0.38} />
           </mesh>
+          {[0, 1, 2].map((i) => (
+            <mesh
+              key={i}
+              ref={(el) => {
+                steamRefs.current[i] = el;
+              }}
+              position={[0, 0.11 + i * 0.04, 0]}
+            >
+              <sphereGeometry args={[0.016, 8, 8]} />
+              <meshBasicMaterial color="#FAF3E8" transparent opacity={0.22} depthWrite={false} />
+            </mesh>
+          ))}
         </group>
 
         {/* Open MacBook Pro on Left Side of Desk (Click -> Projects) */}
@@ -339,6 +374,11 @@ export default function Workstation({
           <mesh position={[0, 0, 0.016]}>
             <planeGeometry args={[0.92, 0.5]} />
             <meshBasicMaterial map={ideTexture ?? undefined} />
+          </mesh>
+          {/* Live Blinking Code Cursor on Studio Display */}
+          <mesh ref={cursorRef} position={[0.02, -0.055, 0.018]}>
+            <planeGeometry args={[0.008, 0.022]} />
+            <meshBasicMaterial color="#FDBA74" />
           </mesh>
           <pointLight position={[0, 0, 0.35]} intensity={0.65} distance={2.4} color="#FFE5C4" />
           {hoveredTarget === "projects" && (

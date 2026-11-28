@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { PanelType } from "./types";
@@ -8,6 +9,7 @@ import { createLinenTexture } from "./roomMaterials";
 
 interface BedroomAreaProps {
   onSelectPanel: (panel: Exclude<PanelType, null>) => void;
+  reducedMotion?: boolean;
 }
 
 function createPillowGeometry(w: number, h: number, d: number): THREE.BufferGeometry {
@@ -85,8 +87,11 @@ function createDogBedGeometry(): THREE.LatheGeometry {
   return new THREE.LatheGeometry(pts, 32);
 }
 
-export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
+export default function BedroomArea({ onSelectPanel, reducedMotion = false }: BedroomAreaProps) {
   const [hoveredAbout, setHoveredAbout] = useState(false);
+  const fairyRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const bedLampRef = useRef<THREE.PointLight>(null);
+  const floorLampRef = useRef<THREE.PointLight>(null);
 
   const linenBump = useMemo(() => createLinenTexture(), []);
   const pillowBackGeo = useMemo(() => createPillowGeometry(0.54, 0.14, 0.36), []);
@@ -162,6 +167,22 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
     return tex;
   }, []);
 
+  useFrame((state) => {
+    if (reducedMotion) return;
+    const t = state.clock.getElapsedTime();
+    fairyRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const pulse = 0.8 + 0.35 * Math.sin(t * 2.2 + idx * 1.1);
+      mesh.scale.setScalar(pulse);
+    });
+    if (bedLampRef.current) {
+      bedLampRef.current.intensity = 1.9 + Math.sin(t * 1.5) * 0.12;
+    }
+    if (floorLampRef.current) {
+      floorLampRef.current.intensity = 1.55 + Math.cos(t * 1.3) * 0.1;
+    }
+  });
+
   useEffect(() => {
     return () => {
       linenBump?.dispose();
@@ -190,6 +211,22 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
     floorLampArmGeo,
     aboutPosterTexture,
   ]);
+
+  useFrame((state) => {
+    if (reducedMotion) return;
+    const t = state.clock.getElapsedTime();
+    fairyRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const pulse = 0.8 + 0.35 * Math.sin(t * 2.2 + idx * 1.1);
+      mesh.scale.setScalar(pulse);
+    });
+    if (bedLampRef.current) {
+      bedLampRef.current.intensity = 1.9 + Math.sin(t * 1.5) * 0.12;
+    }
+    if (floorLampRef.current) {
+      floorLampRef.current.intensity = 1.55 + Math.cos(t * 1.3) * 0.1;
+    }
+  });
 
   return (
     <group>
@@ -275,7 +312,13 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
           ))}
           {/* Warm String Light Bulbs under shelf */}
           {[-0.55, -0.32, -0.08, 0.16, 0.4, 0.58].map((lx, i) => (
-            <mesh key={i} position={[lx, -0.04 - Math.sin((i / 5) * Math.PI) * 0.05, 0.06]}>
+            <mesh
+              key={i}
+              ref={(el) => {
+                fairyRefs.current[i] = el;
+              }}
+              position={[lx, -0.04 - Math.sin((i / 5) * Math.PI) * 0.05, 0.06]}
+            >
               <sphereGeometry args={[0.015, 8, 8]} />
               <meshBasicMaterial color="#FFE4A3" />
             </mesh>
@@ -309,7 +352,7 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
               side={THREE.DoubleSide}
             />
           </mesh>
-          <pointLight position={[0.06, 0.65, 0.05]} intensity={1.9} distance={4.5} decay={1.8} color="#FFBE76" />
+          <pointLight ref={bedLampRef} position={[0.06, 0.65, 0.05]} intensity={1.9} distance={4.5} decay={1.8} color="#FFBE76" />
         </group>
       </group>
 
@@ -363,7 +406,7 @@ export default function BedroomArea({ onSelectPanel }: BedroomAreaProps) {
               side={THREE.DoubleSide}
             />
           </mesh>
-          <pointLight position={[0.24, 1.38, 0.15]} intensity={1.55} distance={4.2} decay={1.8} color="#FFBE76" />
+          <pointLight ref={floorLampRef} position={[0.24, 1.38, 0.15]} intensity={1.55} distance={4.2} decay={1.8} color="#FFBE76" />
         </group>
 
         {/* Framed "About Me" Art Print */}

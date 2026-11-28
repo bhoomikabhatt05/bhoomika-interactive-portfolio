@@ -111,13 +111,14 @@ export default function UniverseCanvas({
               isTablet={isTablet}
             />
             <MainRoom reducedMotion={reducedMotion} />
-            <BedroomArea onSelectPanel={onSelectPanel} />
+            <BedroomArea onSelectPanel={onSelectPanel} reducedMotion={reducedMotion} />
             <CocoDog reducedMotion={reducedMotion} />
             <Workstation
               onSelectPanel={onSelectPanel}
               onOpenProjects={() => {
                 if (firstProject) onSelectProject(firstProject);
               }}
+              reducedMotion={reducedMotion}
             />
             <InteractionManager
               activeTarget={activeTarget}
