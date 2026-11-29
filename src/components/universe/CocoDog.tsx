@@ -17,15 +17,15 @@ type CocoState =
   | "lookWindow"
   | "approachPlayer";
 
-const WALK_MIN_X = -1.15;
-const WALK_MAX_X = 1.45;
-const WALK_MIN_Z = -0.85;
-const WALK_MAX_Z = 1.65;
+const WALK_MIN_X = -0.95;
+const WALK_MAX_X = 0.95;
+const WALK_MIN_Z = -0.35;
+const WALK_MAX_Z = 0.55;
 
-const CUSHION_POS = new THREE.Vector2(-0.35, 0.55);
-const WINDOW_POS = new THREE.Vector2(-1.1, -0.15);
-const DESK_POS = new THREE.Vector2(1.15, -0.75);
-const LOUNGE_POS = new THREE.Vector2(-0.95, 1.15);
+const CUSHION_POS = new THREE.Vector2(-0.25, 0.1);
+const WINDOW_POS = new THREE.Vector2(-0.75, -0.15);
+const DESK_POS = new THREE.Vector2(0.75, -0.15);
+const LOUNGE_POS = new THREE.Vector2(-0.45, 0.35);
 
 interface CocoDogProps {
   reducedMotion: boolean;
@@ -65,12 +65,7 @@ function createSpitzEarGeometry(scale = 1): THREE.ExtrudeGeometry {
 }
 
 function isWalkable(x: number, z: number): boolean {
-  if (x < WALK_MIN_X || x > WALK_MAX_X || z < WALK_MIN_Z || z > WALK_MAX_Z) return false;
-  // Avoid bed, reading chair, and desk chair
-  if (x < -0.95 && z < -0.65) return false;
-  if (x < -1.1 && z > 1.25) return false;
-  if (x > 1.0 && z < -0.95) return false;
-  return true;
+  return x >= WALK_MIN_X && x <= WALK_MAX_X && z >= WALK_MIN_Z && z <= WALK_MAX_Z;
 }
 
 export default function CocoDog({ reducedMotion }: CocoDogProps) {
