@@ -457,23 +457,23 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
             </mesh>
 
             {/* Expressive Dark Eyes with Anime White Catchlights */}
-            <group position={[-0.038, 0.017, 0.08]}>
+            <group position={[-0.038, 0.019, 0.082]}>
               <mesh ref={eyeLRef}>
-                <sphereGeometry args={[0.014, 10, 10]} />
+                <sphereGeometry args={[0.016, 12, 12]} />
                 <meshBasicMaterial color="#18121A" />
               </mesh>
-              <mesh position={[0.004, 0.005, 0.011]}>
-                <sphereGeometry args={[0.0042, 6, 6]} />
+              <mesh position={[0.0045, 0.0055, 0.012]}>
+                <sphereGeometry args={[0.0048, 8, 8]} />
                 <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
-            <group position={[0.038, 0.017, 0.08]}>
+            <group position={[0.038, 0.019, 0.082]}>
               <mesh ref={eyeRRef}>
-                <sphereGeometry args={[0.014, 10, 10]} />
+                <sphereGeometry args={[0.016, 12, 12]} />
                 <meshBasicMaterial color="#18121A" />
               </mesh>
-              <mesh position={[-0.004, 0.005, 0.011]}>
-                <sphereGeometry args={[0.0042, 6, 6]} />
+              <mesh position={[-0.0045, 0.0055, 0.012]}>
+                <sphereGeometry args={[0.0048, 8, 8]} />
                 <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
@@ -526,13 +526,10 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
       </group>
 
       {(showIntro || hovered) && (
-        <Html position={[0, 0.58, 0]} center distanceFactor={4.5}>
-          <div className="pointer-events-none w-max max-w-[235px] rounded-xl border border-[#F0A6CA]/55 bg-[#0F1629]/95 px-3.5 py-2 text-center shadow-xl backdrop-blur-md">
-            <p className="text-[12px] font-semibold text-[#FAF3E8]">
+        <Html position={[0, 0.56, 0]} center distanceFactor={4.5}>
+          <div className="pointer-events-none w-max rounded-full border border-[#F0A6CA]/55 bg-[#0F1629]/92 px-3 py-1 text-center shadow-lg backdrop-blur-md">
+            <p className="text-[11px] font-semibold text-[#FAF3E8]">
               Hi! I&apos;m Coco 🐾
-            </p>
-            <p className="mt-0.5 font-mono text-[9.5px] text-[#C8BED8]">
-              Bhoomika&apos;s little companion · White Indian Spitz
             </p>
           </div>
         </Html>

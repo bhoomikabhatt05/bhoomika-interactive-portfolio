@@ -42,7 +42,6 @@ export default function UniverseExperience({
   const [activePanel, setActivePanel] = useState<PanelType>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
   const [activeTarget, setActiveTarget] = useState<UniverseTarget>("overview");
-  const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
@@ -52,7 +51,6 @@ export default function UniverseExperience({
   useEffect(() => {
     const updateViewport = () => {
       const w = window.innerWidth;
-      setIsMobile(w < 768);
       setIsTablet(w >= 768 && w < 1024);
     };
     updateViewport();
@@ -85,15 +83,15 @@ export default function UniverseExperience({
   }, []);
 
   const effectiveReducedMotion = prefersReduced || motionPaused;
-  const show2DOrbital = isMobile || webglUnavailable;
+  const show2DOrbital = webglUnavailable;
 
   return (
     <div className="relative min-h-dvh w-full bg-[#060914] text-[#F1F5F9]">
       {/* Top HUD Bar */}
       <header className="fixed top-0 left-0 right-0 z-30 px-4 py-3 sm:px-6 sm:py-4 pointer-events-none">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-full hud-glass px-4 py-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#FAF3E8] via-[#F0A6CA] to-[#FDBA74]" />
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-full hud-glass px-3.5 py-2 whitespace-nowrap">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-tr from-[#FAF3E8] via-[#F0A6CA] to-[#FDBA74]" />
             <span className="text-xs sm:text-sm font-semibold tracking-tight text-[#FAF3E8]">
               {siteConfig.name}
             </span>
@@ -162,19 +160,10 @@ export default function UniverseExperience({
         />
       )}
 
-      {/* Subtle interaction hint on desktop */}
-      {!show2DOrbital && !activePanel && !selectedProject && (
-        <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-20 hidden md:block">
-          <p className="rounded-full border border-[#00E5FF]/20 bg-[#060914]/80 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#94A3B8] backdrop-blur-md">
-            Click any station terminal or use the dock below · Drag to orbit
-          </p>
-        </div>
-      )}
-
-      {/* Bottom Accessible Navigation Dock */}
+      {/* Bottom Accessible Navigation Dock (Compact, non-obstructive) */}
       <nav
         aria-label="Universe Navigation"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden md:block max-w-fit"
+        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[94vw] overflow-x-auto"
       >
         <div className="relative">
           {projectsMenuOpen && (
