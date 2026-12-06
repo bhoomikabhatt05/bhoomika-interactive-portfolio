@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { ProjectData } from "@/data/projects";
@@ -31,73 +31,68 @@ const STATION_CAMERA: Record<UniverseTarget, { zoom: number; panX: number; panY:
   "project:lumacare": { zoom: 1.22, panX: -9, panY: -2 },
 };
 
-interface InteractiveObjectZone {
+interface PolygonObjectZone {
   id: Exclude<PanelType, null> | "projects";
   label: string;
   subtitle: string;
-  left: string;
-  top: string;
-  width: string;
-  height: string;
-  accent: string;
-  glowColor: string;
+  points: string;
+  tooltipX: string;
+  tooltipY: string;
+  stroke: string;
+  fill: string;
 }
 
-const INTERACTIVE_OBJECTS: InteractiveObjectZone[] = [
+// Exact perspective polygon coordinates mapped to 1376x768 room canvas
+const POLYGON_ZONES: PolygonObjectZone[] = [
   {
     id: "about",
     label: "About Me",
     subtitle: "Bed & Reading Nook",
-    left: "16%",
-    top: "47%",
-    width: "38%",
-    height: "33%",
-    accent: "#F0A6CA",
-    glowColor: "rgba(240, 166, 202, 0.26)",
+    points: "245,420 670,322 854,336 854,448 744,520 406,636 245,550",
+    tooltipX: "40%",
+    tooltipY: "42%",
+    stroke: "rgba(240, 166, 202, 0.78)",
+    fill: "rgba(240, 166, 202, 0.14)",
   },
   {
     id: "skills",
     label: "Skills",
     subtitle: "Bookshelf & Collectibles",
-    left: "46%",
-    top: "13%",
-    width: "22%",
-    height: "23%",
-    accent: "#B8A9E8",
-    glowColor: "rgba(184, 169, 232, 0.26)",
+    points: "642,146 905,118 905,258 642,258",
+    tooltipX: "56%",
+    tooltipY: "11%",
+    stroke: "rgba(184, 169, 232, 0.82)",
+    fill: "rgba(184, 169, 232, 0.16)",
   },
   {
     id: "contact",
     label: "Contact",
     subtitle: "Bedside Lamp & Nightstand",
-    left: "58%",
-    top: "43%",
-    width: "10%",
-    height: "28%",
-    accent: "#FDBA74",
-    glowColor: "rgba(253, 186, 116, 0.3)",
+    points: "786,342 904,342 904,588 786,588",
+    tooltipX: "61%",
+    tooltipY: "40%",
+    stroke: "rgba(253, 186, 116, 0.82)",
+    fill: "rgba(253, 186, 116, 0.16)",
   },
   {
     id: "experience",
     label: "Experience",
     subtitle: "Polaroid Corkboard",
-    left: "76%",
-    top: "14%",
-    width: "19%",
-    height: "25%",
-    accent: "#FDBA74",
-    glowColor: "rgba(253, 186, 116, 0.26)",
+    points: "1052,128 1292,104 1292,272 1052,294",
+    tooltipX: "84%",
+    tooltipY: "10%",
+    stroke: "rgba(253, 186, 116, 0.82)",
+    fill: "rgba(253, 186, 116, 0.16)",
   },
   {
     id: "projects",
     label: "Projects",
     subtitle: "MacBook & Studio Display",
-    left: "66%",
-    top: "33%",
-    width: "31%",
-    height: "33%",
-    accent: "#F0A6CA",
-    glowColor: "rgba(240, 166, 202, 0.26)",
+    points: "996,268 1308,274 1308,438 996,422",
+    tooltipX: "83%",
+    tooltipY: "31%",
+    stroke: "rgba(240, 166, 202, 0.85)",
+    fill: "rgba(240, 166, 202, 0.15)",
   },
 ];
 
@@ -114,20 +109,24 @@ export default function AnimeWorldStage({
   const [ready, setReady] = useState(false);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [dragStateVal, setDragStateVal] = useState<{ target: UniverseTarget; x: number; y: number }>({
+  const [mobileSwiped, setMobileSwiped] = useState(false);
+  const [dragStateVal, setDragStateVal] = useState<{
+    target: UniverseTarget;
+    x: number;
+    y: number;
+  }>({
     target: activeTarget,
     x: 0,
     y: 0,
   });
-  const [zoomStateVal, setZoomStateVal] = useState<{ target: UniverseTarget; value: number }>({
+  const [zoomStateVal, setZoomStateVal] = useState<{
+    target: UniverseTarget;
+    value: number;
+  }>({
     target: activeTarget,
     value: 0,
   });
   const [hoveredObj, setHoveredObj] = useState<string | null>(null);
-
-  const dragOffset =
-    dragStateVal.target === activeTarget ? { x: dragStateVal.x, y: dragStateVal.y } : { x: 0, y: 0 };
-  const zoomOffset = zoomStateVal.target === activeTarget ? zoomStateVal.value : 0;
 
   const fxCanvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -141,11 +140,18 @@ export default function AnimeWorldStage({
   });
 
   const firstProject = projects.find((p) => p.public) ?? projects[0];
+  const dragOffset =
+    dragStateVal.target === activeTarget
+      ? { x: dragStateVal.x, y: dragStateVal.y }
+      : { x: 0, y: 0 };
+  const zoomOffset = zoomStateVal.target === activeTarget ? zoomStateVal.value : 0;
 
-  // Natural page scroll tracking for vertical depth & parallax exploration
   useEffect(() => {
     const onScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
       setScrollProgress(THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1));
     };
     onScroll();
@@ -153,19 +159,7 @@ export default function AnimeWorldStage({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const dustParticles = useMemo(
-    () =>
-      Array.from({ length: 44 }, (_, i) => ({
-        x: ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1,
-        y: ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1,
-        r: 1.2 + (i % 3) * 0.85,
-        speed: 0.012 + (i % 5) * 0.004,
-        phase: i * 0.9,
-      })),
-    []
-  );
-
-  // Real-time animated dust motes & rising coffee steam
+  // Subtle rising steam wisps ONLY over the coffee mug (kept minimal & purposeful)
   useEffect(() => {
     const canvas = fxCanvasRef.current;
     if (!canvas) return;
@@ -188,26 +182,14 @@ export default function AnimeWorldStage({
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Drifting golden-hour dust motes
-      dustParticles.forEach((p) => {
-        const px = (p.x + Math.sin(t * 0.35 + p.phase) * 0.016) * w * 0.72 + w * 0.08;
-        const py = (((p.y - t * p.speed) % 1 + 1) % 1) * h * 0.85;
-        const alpha = 0.22 + 0.28 * Math.sin(t * 1.8 + p.phase);
-        ctx.fillStyle = `rgba(255, 232, 185, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 2. Rising steam wisps over the ceramic coffee mug
       for (let i = 0; i < 4; i++) {
-        const cycle = (t * 0.32 + i * 0.25) % 1;
-        const sx = w * 0.856 + Math.sin(t * 2.1 + i * 1.7) * 5;
-        const sy = h * 0.54 - cycle * 36;
-        const alpha = Math.sin(cycle * Math.PI) * 0.28;
+        const cycle = (t * 0.3 + i * 0.25) % 1;
+        const sx = w * 0.858 + Math.sin(t * 2.0 + i * 1.6) * 4.5;
+        const sy = h * 0.54 - cycle * 32;
+        const alpha = Math.sin(cycle * Math.PI) * 0.25;
         ctx.fillStyle = `rgba(255, 246, 235, ${alpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, 3.2 + cycle * 5.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 3 + cycle * 5, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -221,31 +203,59 @@ export default function AnimeWorldStage({
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [dustParticles, reducedMotion]);
+  }, [reducedMotion]);
 
   const cam = STATION_CAMERA[activeTarget] ?? STATION_CAMERA.overview;
-  const totalZoom = THREE.MathUtils.clamp(cam.zoom + zoomOffset + scrollProgress * 0.08, 1.0, 1.42);
+  const totalZoom = THREE.MathUtils.clamp(
+    cam.zoom + zoomOffset + scrollProgress * 0.08,
+    1.0,
+    1.42
+  );
   const px = reducedMotion ? 0 : pointer.x;
   const py = reducedMotion ? 0 : pointer.y;
 
-  // Scroll moves smoothly from upper-room overview toward desk/Coco/rug foreground
   const scrollPanY = (0.5 - scrollProgress) * 4.5;
   const basePanX = cam.panX + dragOffset.x;
   const basePanY = cam.panY + dragOffset.y + scrollPanY;
 
   const layerTransform = (depth: number) =>
-    `scale(${totalZoom}) translate3d(${basePanX * depth - px * depth * 1.6}%, ${
-      basePanY * depth - py * depth * 1.2
+    `scale(${totalZoom}) translate3d(${basePanX * depth - px * depth * 1.8}%, ${
+      basePanY * depth - py * depth * 1.3
     }%, 0)`;
 
+  const triggerZone = (id: PolygonObjectZone["id"]) => {
+    if (dragState.current.moved) return;
+    if (id === "projects") {
+      if (firstProject) onSelectProject(firstProject);
+    } else {
+      onSelectPanel(id);
+    }
+  };
+
+  const activeZone = POLYGON_ZONES.find((z) => z.id === hoveredObj) ?? null;
+
   return (
-    /* Natural scrollable page container (never locked to overflow-hidden) */
     <div className="relative w-full min-h-[145dvh] bg-[#161221] select-none">
       {!ready && <LoadingScreen onSwitchToClassic={onSwitchToClassic} />}
 
-      {/* Sticky 2.5D Explorable Stage (Horizontally touch-scrollable on mobile) */}
+      {/* Mobile Swipe Discoverability Indicator */}
+      {!mobileSwiped && (
+        <div className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-30 md:hidden transition-opacity duration-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0F1629]/85 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF3E8] backdrop-blur-md shadow-lg">
+            ← Swipe to explore room →
+          </span>
+        </div>
+      )}
+
+      {/* Sticky 2.5D Explorable Stage */}
       <div
         ref={stageRef}
+        data-room-scroller="true"
+        onScroll={(e) => {
+          if (e.currentTarget.scrollLeft > 18 && !mobileSwiped) {
+            setMobileSwiped(true);
+          }
+        }}
         className="sticky top-0 h-dvh w-full overflow-x-auto overflow-y-hidden md:overflow-hidden cursor-grab active:cursor-grabbing"
         onPointerMove={(e) => {
           const nx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -272,7 +282,8 @@ export default function AnimeWorldStage({
           }
         }}
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest("button")) return;
+          dragState.current.moved = false;
+          if ((e.target as HTMLElement).closest("[data-interactive='true']")) return;
           dragState.current = {
             active: true,
             moved: false,
@@ -284,9 +295,13 @@ export default function AnimeWorldStage({
         }}
         onPointerUp={() => {
           dragState.current.active = false;
+          setTimeout(() => {
+            dragState.current.moved = false;
+          }, 0);
         }}
         onPointerLeave={() => {
           dragState.current.active = false;
+          dragState.current.moved = false;
         }}
         onWheel={(e) => {
           if (e.ctrlKey || e.metaKey) {
@@ -301,248 +316,254 @@ export default function AnimeWorldStage({
           }
         }}
       >
-        {/* Inner 16:9-proportioned room canvas (touch-scrollable on mobile, full-bleed on desktop) */}
         <div className="relative h-full min-w-[960px] w-full md:min-w-0">
-        {/* LAYER 0 (Depth 0.15): Exterior Sunset Sky & Drifting Clouds behind Window */}
-        <div
-          className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-          style={{ transform: layerTransform(0.22) }}
-        >
+          {/* LAYER 0 (Depth 0.16): Exterior Sunset Sky behind the Window Cutout */}
           <div
-            className="absolute overflow-hidden"
-            style={{ left: "3%", top: "4%", width: "40%", height: "50%" }}
+            className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
+            style={{ transform: layerTransform(0.16) }}
+          >
+            <div
+              className="absolute overflow-hidden"
+              style={{ left: "0%", top: "0%", width: "52%", height: "58%" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/anime-world/sky-sunset.jpg"
+                alt=""
+                className="h-full w-full object-cover scale-110"
+              />
+            </div>
+          </div>
+
+          {/* LAYER 1 (Depth 0.48): Room Shell, Floor, Bed & Desk (Window Sky Keyed Transparent) */}
+          <div
+            className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
+            style={{ transform: layerTransform(0.48) }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/anime-world/sky-sunset.jpg"
-              alt=""
-              className="h-full w-full object-cover scale-110"
+              src="/assets/anime-world/layers/room-base.png"
+              alt="Bhoomika's Anime Studio Room"
+              className="h-full w-full object-cover"
+              onLoad={() => setReady(true)}
             />
           </div>
-        </div>
 
-        {/* LAYER 1 (Depth 0.45): Room Shell & Architectural Window Cutout */}
-        <div
-          className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-          style={{ transform: layerTransform(0.55) }}
-        >
-          {/* Room interior with subtle window glass transparency in upper-left panes */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/anime-world/room-interior.jpg"
-            alt="Bhoomika's Anime Studio Room"
-            className="h-full w-full object-cover"
-            onLoad={() => setReady(true)}
-          />
-          {/* Window Sky Parallax Blend inside the exact glass panes */}
+          {/* LAYER 2 (Depth 0.54): Independent Wall Objects (Bookshelf & Corkboard) */}
           <div
-            className="pointer-events-none absolute overflow-hidden mix-blend-screen"
-            style={{
-              left: "7.5%",
-              top: "8.5%",
-              width: "31%",
-              height: "39%",
-              maskImage: "radial-gradient(ellipse 84% 78% at 50% 50%, black 48%, transparent 95%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 84% 78% at 50% 50%, black 48%, transparent 95%)",
-            }}
+            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
+            style={{ transform: layerTransform(0.54) }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/anime-world/sky-sunset.jpg"
+              src="/assets/anime-world/layers/bookshelf.png"
               alt=""
-              className="h-full w-full object-cover opacity-40"
+              className="absolute inset-0 h-full w-full object-cover transition-all duration-300"
               style={{
-                transform: reducedMotion
-                  ? "scale(1.06)"
-                  : `scale(1.14) translate3d(${px * 2.5}%, ${py * 1.6}%, 0)`,
+                filter:
+                  hoveredObj === "skills"
+                    ? "drop-shadow(0 0 12px rgba(184,169,232,0.75)) brightness(1.08)"
+                    : "none",
+              }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/corkboard.png"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover transition-all duration-300"
+              style={{
+                filter:
+                  hoveredObj === "experience"
+                    ? "drop-shadow(0 0 12px rgba(253,186,116,0.75)) brightness(1.08)"
+                    : "none",
               }}
             />
           </div>
-        </div>
 
-        {/* LAYER 2 (Depth 0.65): Independent Animated Curtains, Lamp Glow & Fairy Lights */}
-        <div
-          className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-          style={{ transform: layerTransform(0.72) }}
-        >
-          {/* Gentle Breeze Curtain Shimmer (Left & Right Curtains) */}
+          {/* LAYER 3 (Depth 0.62): Independent Gently Swaying Curtains & Lamp/Steam FX */}
           <div
-            className="absolute opacity-25 mix-blend-soft-light"
-            style={{
-              left: "3%",
-              top: "2%",
-              width: "9%",
-              height: "54%",
-              background: "linear-gradient(90deg, rgba(255,235,215,0.45), transparent)",
-              animation: reducedMotion ? undefined : "pulse 5s ease-in-out infinite",
-            }}
-          />
+            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
+            style={{ transform: layerTransform(0.62) }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/curtain-left.png"
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover ${
+                reducedMotion ? "" : "animate-curtain-sway"
+              }`}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/curtain-right.png"
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover ${
+                reducedMotion ? "" : "animate-curtain-sway"
+              }`}
+              style={{ animationDelay: "-2.4s" }}
+            />
+
+            {/* Subtle Warm Bedside Lamp Glow */}
+            <div
+              className="absolute rounded-full blur-xl"
+              style={{
+                left: "60.5%",
+                top: "44%",
+                width: "7%",
+                height: "12%",
+                background:
+                  "radial-gradient(circle, rgba(255,212,135,0.42) 0%, transparent 72%)",
+                animation: reducedMotion ? undefined : "pulse 4.2s ease-in-out infinite",
+              }}
+            />
+
+            <canvas ref={fxCanvasRef} className="absolute inset-0 h-full w-full" />
+          </div>
+
+          {/* LAYER 4 & 5 (Depth 0.72): Exact Object-Shaped SVG Polygon Hitboxes + Aligned Interactive Screens */}
           <div
-            className="absolute opacity-25 mix-blend-soft-light"
-            style={{
-              left: "36%",
-              top: "8%",
-              width: "8%",
-              height: "46%",
-              background: "linear-gradient(270deg, rgba(255,235,215,0.45), transparent)",
-              animation: reducedMotion ? undefined : "pulse 5.6s ease-in-out infinite",
-            }}
-          />
+            className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
+            style={{ transform: layerTransform(0.72) }}
+          >
+            <svg
+              viewBox="0 0 1376 768"
+              preserveAspectRatio="xMidYMid slice"
+              className="h-full w-full"
+            >
+              {/* Functional Interactive MacBook & Studio Display Screens (pixel-locked to 1376x768) */}
+              <polygon
+                points="1026,334 1112,340 1106,414 1020,404"
+                fill={hoveredObj === "projects" ? "rgba(240, 166, 202, 0.25)" : "rgba(255, 255, 255, 0.03)"}
+                stroke={hoveredObj === "projects" ? "rgba(240, 166, 202, 0.85)" : "transparent"}
+                strokeWidth={2}
+                className="pointer-events-none transition-all duration-200"
+              />
+              <polygon
+                points="1144,274 1298,280 1294,398 1140,384"
+                fill={hoveredObj === "projects" ? "rgba(253, 186, 116, 0.22)" : "rgba(255, 255, 255, 0.03)"}
+                stroke={hoveredObj === "projects" ? "rgba(253, 186, 116, 0.85)" : "transparent"}
+                strokeWidth={2}
+                className="pointer-events-none transition-all duration-200"
+              />
 
-          {/* Warm Bedside Lamp Flicker Halo */}
-          <div
-            className="absolute rounded-full blur-xl"
-            style={{
-              left: "60%",
-              top: "43%",
-              width: "8%",
-              height: "14%",
-              background: "radial-gradient(circle, rgba(255,212,135,0.48) 0%, transparent 72%)",
-              animation: reducedMotion ? undefined : "pulse 3.6s ease-in-out infinite",
-            }}
-          />
+              {POLYGON_ZONES.map((zone) => {
+                const isHovered = hoveredObj === zone.id;
+                return (
+                  <polygon
+                    key={zone.id}
+                    data-interactive="true"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open ${zone.label}`}
+                    points={zone.points}
+                    fill={isHovered ? zone.fill : "transparent"}
+                    stroke={isHovered ? zone.stroke : "transparent"}
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                    className="cursor-pointer transition-all duration-200 focus:outline-none"
+                    onClick={() => triggerZone(zone.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        triggerZone(zone.id);
+                      }
+                    }}
+                    onMouseEnter={() => setHoveredObj(zone.id)}
+                    onMouseLeave={() => setHoveredObj(null)}
+                  />
+                );
+              })}
+            </svg>
 
-          {/* Fairy String Lights Glow */}
-          <div
-            className="absolute rounded-full blur-md"
-            style={{
-              left: "47%",
-              top: "22%",
-              width: "20%",
-              height: "11%",
-              background: "radial-gradient(circle, rgba(255,226,160,0.24) 0%, transparent 75%)",
-              animation: reducedMotion ? undefined : "pulse 4.4s ease-in-out infinite",
-            }}
-          />
-
-          {/* Golden-Hour Diagonal Sunbeams */}
-          <div
-            className="absolute inset-0 mix-blend-screen"
-            style={{
-              background:
-                "linear-gradient(122deg, rgba(255,212,155,0.2) 8%, rgba(255,196,148,0.07) 38%, transparent 62%)",
-              animation: reducedMotion ? undefined : "pulse 6s ease-in-out infinite",
-            }}
-          />
-
-          <canvas ref={fxCanvasRef} className="absolute inset-0 h-full w-full" />
-        </div>
-
-        {/* LAYER 3 (Depth 0.78): Interactive Physical Furniture & Object Hit Zones */}
-        <div
-          className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20 pointer-events-none"
-          style={{ transform: layerTransform(0.78) }}
-        >
-          {INTERACTIVE_OBJECTS.map((obj) => {
-            const isHovered = hoveredObj === obj.id;
-            return (
-              <button
-                key={obj.id}
-                type="button"
-                onClick={() => {
-                  if (dragState.current.moved) return;
-                  if (obj.id === "projects") {
-                    if (firstProject) onSelectProject(firstProject);
-                  } else {
-                    onSelectPanel(obj.id);
-                  }
-                }}
-                onMouseEnter={() => setHoveredObj(obj.id)}
-                onMouseLeave={() => setHoveredObj(null)}
-                style={{
-                  left: obj.left,
-                  top: obj.top,
-                  width: obj.width,
-                  height: obj.height,
-                  backgroundColor: isHovered ? obj.glowColor : "transparent",
-                  boxShadow: isHovered ? `0 0 28px ${obj.glowColor}` : "none",
-                }}
-                className="pointer-events-auto group absolute rounded-2xl border border-transparent hover:border-white/25 transition-all duration-300 cursor-pointer focus:outline-none"
-                aria-label={`Open ${obj.label}`}
+            {activeZone && (
+              <div
+                className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#0F1629]/92 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF3E8] shadow-xl backdrop-blur-md"
+                style={{ left: activeZone.tooltipX, top: activeZone.tooltipY }}
               >
-                <span
-                  className={`pointer-events-none absolute left-1/2 -top-9 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#0F1629]/92 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF3E8] shadow-xl backdrop-blur-md transition-all duration-200 ${
-                    isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-                  }`}
-                >
-                  {obj.label} · {obj.subtitle}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                {activeZone.label} · {activeZone.subtitle}
+              </div>
+            )}
+          </div>
 
-        {/* LAYER 4 (Depth 0.85): Animated Living Companion Coco on Rug & Oak Floor */}
-        <div
-          className="pointer-events-auto absolute z-10 transition-transform duration-500 ease-out will-change-transform"
-          style={{
-            left: "26%",
-            bottom: "6%",
-            width: "44%",
-            height: "36%",
-            transform: layerTransform(0.85),
-          }}
-        >
-          <Canvas
-            shadows="soft"
-            dpr={isTablet ? [1, 1.35] : [1, 1.75]}
-            camera={{
-              position: [0.35, 1.48, 3.4],
-              fov: 34,
-              near: 0.1,
-              far: 20,
-            }}
-            gl={{
-              antialias: true,
-              alpha: true,
-              powerPreference: "high-performance",
-              toneMapping: THREE.ACESFilmicToneMapping,
-            }}
-            onCreated={({ gl }) => {
-              setReady(true);
-              gl.setClearColor(0x000000, 0);
-              gl.domElement.addEventListener("webglcontextlost", (e) => {
-                e.preventDefault();
-                onWebGLUnavailable();
-              });
+          {/* LAYER 6 (Depth 0.78): Animated Living Companion Coco on Rug & Oak Floor */}
+          <div
+            className="pointer-events-auto absolute z-10 transition-transform duration-500 ease-out will-change-transform"
+            style={{
+              left: "26%",
+              bottom: "6%",
+              width: "44%",
+              height: "36%",
+              transform: layerTransform(0.78),
             }}
           >
-            <hemisphereLight args={["#FFE7CE", "#6E5266", 1.25]} />
-            <directionalLight
-              position={[-3.2, 3.0, 1.5]}
-              intensity={1.5}
-              color="#FFE2BA"
-              castShadow
-            />
-            <CocoDog reducedMotion={reducedMotion} />
-          </Canvas>
-        </div>
+            <Canvas
+              shadows="soft"
+              dpr={isTablet ? [1, 1.35] : [1, 1.75]}
+              camera={{
+                position: [0.35, 1.48, 3.4],
+                fov: 34,
+                near: 0.1,
+                far: 20,
+              }}
+              gl={{
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance",
+                toneMapping: THREE.ACESFilmicToneMapping,
+              }}
+              onCreated={({ gl }) => {
+                setReady(true);
+                gl.setClearColor(0x000000, 0);
+                gl.domElement.addEventListener("webglcontextlost", (e) => {
+                  e.preventDefault();
+                  onWebGLUnavailable();
+                });
+              }}
+            >
+              <hemisphereLight args={["#FFE7CE", "#6E5266", 1.25]} />
+              <directionalLight
+                position={[-3.2, 3.0, 1.5]}
+                intensity={1.5}
+                color="#FFE2BA"
+                castShadow
+              />
+              <CocoDog reducedMotion={reducedMotion} />
+            </Canvas>
+          </div>
 
-        {/* LAYER 5 (Depth 1.15): Foreground Depth & Occlusion Framing */}
-        <div
-          className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
-          style={{ transform: layerTransform(1.15) }}
-        >
-          {/* Subtle swaying foreground plant silhouette bottom-right for 2.5D occlusion */}
+          {/* LAYER 7 (Depth 0.94): Independent Foreground Occlusion Layers (Chair, Left Dresser & Plant) */}
           <div
-            className="absolute -right-2 -bottom-2 w-[14%] h-[22%] opacity-35"
+            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
+            style={{ transform: layerTransform(0.94) }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/foreground-left.png"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/foreground-chair.png"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/foreground-plant-right.png"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+
+          {/* Subtle Vignette */}
+          <div
+            className="pointer-events-none absolute inset-0 z-20"
             style={{
               background:
-                "radial-gradient(circle at 80% 85%, rgba(28,44,34,0.65) 0%, transparent 70%)",
-              animation: reducedMotion ? undefined : "pulse 6.5s ease-in-out infinite",
+                "radial-gradient(ellipse at center, transparent 64%, rgba(16, 12, 24, 0.34) 100%)",
             }}
           />
-        </div>
-
-        {/* Subtle Vignette */}
-        <div
-          className="pointer-events-none absolute inset-0 z-20"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, transparent 62%, rgba(16, 12, 24, 0.36) 100%)",
-          }}
-        />
         </div>
       </div>
     </div>

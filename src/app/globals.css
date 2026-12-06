@@ -8,6 +8,12 @@
    ============================================================ */
 @layer base {
   :root {
+    --font-geist-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-geist-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --font-instrument: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-geist-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-geist-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --font-instrument: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --bg-primary: #0f1629;
     --bg-secondary: #161f38;
     --bg-tertiary: #1e2947;
@@ -49,6 +55,7 @@
    ============================================================ */
 html {
   scroll-behavior: smooth;
+
   @media (prefers-reduced-motion: reduce) {
     scroll-behavior: auto;
   }
@@ -115,14 +122,17 @@ dialog::backdrop {
 ::-webkit-scrollbar {
   width: 10px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
 }
+
 ::-webkit-scrollbar-thumb {
   background: #273252;
   border-radius: 9999px;
   border: 2px solid var(--bg-primary);
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #3b4a75;
 }
@@ -314,4 +324,34 @@ dialog::backdrop {
     padding: 0.3rem 0.65rem;
     font-size: 0.625rem;
   }
+}
+
+@keyframes curtainSway {
+  0%,
+  100% {
+    transform: rotate(-0.45deg) skewX(0.25deg);
+  }
+  50% {
+    transform: rotate(0.55deg) skewX(-0.35deg);
+  }
+}
+
+.animate-curtain-sway {
+  animation: curtainSway 6.5s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes curtainSway {
+  0%,
+  100% {
+    transform: rotate(-0.45deg) skewX(0.25deg);
+  }
+  50% {
+    transform: rotate(0.55deg) skewX(-0.35deg);
+  }
+}
+
+.animate-curtain-sway {
+  animation: curtainSway 6.5s ease-in-out infinite;
+  transform-origin: top center;
 }

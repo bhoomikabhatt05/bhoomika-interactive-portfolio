@@ -195,7 +195,7 @@ export default function UniverseExperience({
             </div>
           )}
 
-          <div className="hud-glass flex items-center justify-center gap-1.5 rounded-full p-1.5">
+          <div className="hud-glass flex items-center justify-start md:justify-center gap-1.5 rounded-full p-1.5 w-max">
             <button
               type="button"
               onClick={() => handleSelectPanel("about")}
