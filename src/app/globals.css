@@ -326,32 +326,277 @@ dialog::backdrop {
   }
 }
 
-@keyframes curtainSway {
+@keyframes curtainSwayLeft {
   0%,
   100% {
-    transform: rotate(-0.45deg) skewX(0.25deg);
+    transform: rotate(-0.4deg) scaleX(1);
   }
   50% {
-    transform: rotate(0.55deg) skewX(-0.35deg);
+    transform: rotate(0.55deg) scaleX(1.008);
   }
 }
 
-.animate-curtain-sway {
-  animation: curtainSway 6.5s ease-in-out infinite;
-  transform-origin: top center;
-}
-
-@keyframes curtainSway {
+@keyframes curtainSwayRight {
   0%,
   100% {
-    transform: rotate(-0.45deg) skewX(0.25deg);
+    transform: rotate(0.45deg) scaleX(1.006);
   }
   50% {
-    transform: rotate(0.55deg) skewX(-0.35deg);
+    transform: rotate(-0.5deg) scaleX(0.994);
   }
 }
 
-.animate-curtain-sway {
-  animation: curtainSway 6.5s ease-in-out infinite;
-  transform-origin: top center;
+@keyframes steamWisp {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) translateX(0px) scaleX(0.85);
+  }
+  25% {
+    opacity: 0.42;
+  }
+  65% {
+    opacity: 0.28;
+    transform: translateY(-22px) translateX(3px) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px) translateX(-2px) scaleX(1.25);
+  }
+}
+
+@keyframes cloudDrift {
+  0%,
+  100% {
+    transform: translateX(-14px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes leafSway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.8deg) translateY(-1.5px);
+  }
+}
+
+@keyframes outdoorMote {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 6px);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24px, -16px);
+  }
+}
+
+.animate-curtain-left {
+  animation: curtainSwayLeft 6.4s ease-in-out infinite;
+  transform-origin: 8% 4%;
+}
+
+.animate-curtain-right {
+  animation: curtainSwayRight 7.9s ease-in-out infinite;
+  transform-origin: 40% 9%;
+}
+
+.animate-steam-1 {
+  animation: steamWisp 3.6s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamWisp 4.1s ease-in-out infinite -1.3s;
+}
+
+.animate-steam-3 {
+  animation: steamWisp 3.8s ease-in-out infinite -2.5s;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 26s ease-in-out infinite;
+}
+
+.animate-leaf-sway {
+  animation: leafSway 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-outdoor-mote {
+  animation: outdoorMote 7.5s ease-in-out infinite;
+}
+
+@keyframes outdoorMote {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 6px);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24px, -16px);
+  }
+}
+
+.animate-curtain-left {
+  animation: curtainSwayLeft 6.4s ease-in-out infinite;
+  transform-origin: 8% 4%;
+}
+
+.animate-curtain-right {
+  animation: curtainSwayRight 7.9s ease-in-out infinite;
+  transform-origin: 40% 9%;
+}
+
+.animate-steam-1 {
+  animation: steamWisp 3.6s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamWisp 4.1s ease-in-out infinite -1.3s;
+}
+
+.animate-steam-3 {
+  animation: steamWisp 3.8s ease-in-out infinite -2.5s;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 26s ease-in-out infinite;
+}
+
+.animate-leaf-sway {
+  animation: leafSway 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-outdoor-mote {
+  animation: outdoorMote 7.5s ease-in-out infinite;
+}
+
+@keyframes curtainSwayLeft {
+  0%,
+  100% {
+    transform: rotate(-0.4deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(0.55deg) scaleX(1.008);
+  }
+}
+
+@keyframes curtainSwayRight {
+  0%,
+  100% {
+    transform: rotate(0.45deg) scaleX(1.006);
+  }
+  50% {
+    transform: rotate(-0.5deg) scaleX(0.994);
+  }
+}
+
+@keyframes steamWisp {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) translateX(0px) scaleX(0.85);
+  }
+  25% {
+    opacity: 0.42;
+  }
+  65% {
+    opacity: 0.28;
+    transform: translateY(-22px) translateX(3px) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px) translateX(-2px) scaleX(1.25);
+  }
+}
+
+@keyframes cloudDrift {
+  0%,
+  100% {
+    transform: translateX(-14px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes leafSway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.8deg) translateY(-1.5px);
+  }
+}
+
+@keyframes outdoorMote {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 6px);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24px, -16px);
+  }
+}
+
+.animate-curtain-left {
+  animation: curtainSwayLeft 6.4s ease-in-out infinite;
+  transform-origin: 8% 4%;
+}
+
+.animate-curtain-right {
+  animation: curtainSwayRight 7.9s ease-in-out infinite;
+  transform-origin: 40% 9%;
+}
+
+.animate-steam-1 {
+  animation: steamWisp 3.6s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamWisp 4.1s ease-in-out infinite -1.3s;
+}
+
+.animate-steam-3 {
+  animation: steamWisp 3.8s ease-in-out infinite -2.5s;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 26s ease-in-out infinite;
+}
+
+.animate-leaf-sway {
+  animation: leafSway 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-outdoor-mote {
+  animation: outdoorMote 7.5s ease-in-out infinite;
 }

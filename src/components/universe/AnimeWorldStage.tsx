@@ -21,78 +21,53 @@ interface AnimeWorldStageProps {
 }
 
 const STATION_CAMERA: Record<UniverseTarget, { zoom: number; panX: number; panY: number }> = {
-  overview: { zoom: 1.0, panX: 0, panY: 0 },
-  about: { zoom: 1.18, panX: 7, panY: -2 },
-  experience: { zoom: 1.22, panX: -9, panY: 7 },
-  skills: { zoom: 1.2, panX: -3, panY: 6 },
-  contact: { zoom: 1.2, panX: -3, panY: -1 },
-  "project:b-easy": { zoom: 1.22, panX: -9, panY: -2 },
-  "project:safeher": { zoom: 1.22, panX: -9, panY: -2 },
-  "project:lumacare": { zoom: 1.22, panX: -9, panY: -2 },
+  overview: { zoom: 1.07, panX: 0, panY: 0 },
+  about: { zoom: 1.2, panX: 4.5, panY: -1.5 },
+  experience: { zoom: 1.24, panX: -6.5, panY: 5.5 },
+  skills: { zoom: 1.22, panX: -2.0, panY: 5.0 },
+  contact: { zoom: 1.22, panX: -2.0, panY: -1.0 },
+  "project:b-easy": { zoom: 1.24, panX: -6.5, panY: -1.5 },
+  "project:safeher": { zoom: 1.24, panX: -6.5, panY: -1.5 },
+  "project:lumacare": { zoom: 1.24, panX: -6.5, panY: -1.5 },
 };
 
 interface PolygonObjectZone {
   id: Exclude<PanelType, null> | "projects";
   label: string;
-  subtitle: string;
   points: string;
-  tooltipX: string;
-  tooltipY: string;
-  stroke: string;
   fill: string;
 }
 
-// Exact perspective polygon coordinates mapped to 1376x768 room canvas (invisible hitboxes)
+// Invisible perspective polygon hitboxes mapped to 1376x768 room canvas
 const POLYGON_ZONES: PolygonObjectZone[] = [
   {
     id: "about",
     label: "About Me",
-    subtitle: "Bed & Reading Nook",
     points: "245,420 670,322 854,336 854,448 744,520 406,636 245,550",
-    tooltipX: "40%",
-    tooltipY: "42%",
-    stroke: "transparent",
     fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "skills",
     label: "Skills",
-    subtitle: "Bookshelf & Collectibles",
     points: "642,146 905,118 905,258 642,258",
-    tooltipX: "56%",
-    tooltipY: "11%",
-    stroke: "transparent",
     fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "contact",
     label: "Contact",
-    subtitle: "Bedside Lamp & Nightstand",
     points: "786,342 904,342 904,588 786,588",
-    tooltipX: "61%",
-    tooltipY: "40%",
-    stroke: "transparent",
     fill: "rgba(255, 226, 175, 0.14)",
   },
   {
     id: "experience",
     label: "Experience",
-    subtitle: "Polaroid Corkboard",
     points: "1052,128 1292,104 1292,272 1052,294",
-    tooltipX: "84%",
-    tooltipY: "10%",
-    stroke: "transparent",
     fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "projects",
     label: "Projects",
-    subtitle: "MacBook & Studio Display",
-    // Laptop + Studio Display screens themselves are the interactive targets
     points: "1020,330 1116,336 1116,416 1018,408",
-    tooltipX: "83%",
-    tooltipY: "31%",
-    stroke: "transparent",
     fill: "transparent",
   },
 ];
@@ -129,7 +104,6 @@ export default function AnimeWorldStage({
   });
   const [hoveredObj, setHoveredObj] = useState<string | null>(null);
 
-  const fxCanvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragState = useRef({
     active: false,
@@ -160,68 +134,29 @@ export default function AnimeWorldStage({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Subtle rising steam wisps ONLY over the coffee mug (kept minimal & purposeful)
-  useEffect(() => {
-    const canvas = fxCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId = 0;
-    const resize = () => {
-      if (!stageRef.current) return;
-      canvas.width = stageRef.current.clientWidth;
-      canvas.height = stageRef.current.clientHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const start = performance.now();
-    const render = (now: number) => {
-      const t = reducedMotion ? 0 : (now - start) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      for (let i = 0; i < 4; i++) {
-        const cycle = (t * 0.3 + i * 0.25) % 1;
-        const sx = w * 0.858 + Math.sin(t * 2.0 + i * 1.6) * 4.5;
-        const sy = h * 0.54 - cycle * 32;
-        const alpha = Math.sin(cycle * Math.PI) * 0.25;
-        ctx.fillStyle = `rgba(255, 246, 235, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 3 + cycle * 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (!reducedMotion) {
-        animId = requestAnimationFrame(render);
-      }
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
-    };
-  }, [reducedMotion]);
-
   const cam = STATION_CAMERA[activeTarget] ?? STATION_CAMERA.overview;
   const totalZoom = THREE.MathUtils.clamp(
-    cam.zoom + zoomOffset + scrollProgress * 0.08,
-    1.0,
+    cam.zoom + zoomOffset + scrollProgress * 0.07,
+    1.07,
     1.42
   );
   const px = reducedMotion ? 0 : pointer.x;
   const py = reducedMotion ? 0 : pointer.y;
 
-  const scrollPanY = (0.5 - scrollProgress) * 4.5;
-  const basePanX = cam.panX + dragOffset.x;
-  const basePanY = cam.panY + dragOffset.y + scrollPanY;
+  // Dynamic safe pan limits derived from actual overscan so furniture never clips or exposes empty gaps
+  const maxSafePanPct = ((totalZoom - 1) / (2 * totalZoom)) * 100 * 0.82;
+  const scrollPanY = (0.5 - scrollProgress) * 2.4;
+  const clampedPanX = THREE.MathUtils.clamp(cam.panX + dragOffset.x, -maxSafePanPct, maxSafePanPct);
+  const clampedPanY = THREE.MathUtils.clamp(
+    cam.panY + dragOffset.y + scrollPanY,
+    -maxSafePanPct,
+    maxSafePanPct
+  );
 
-  const layerTransform = (depth: number) =>
-    `scale(${totalZoom}) translate3d(${basePanX * depth - px * depth * 1.8}%, ${
-      basePanY * depth - py * depth * 1.3
+  // Shared camera pan keeps desk, chair, and walls aligned; subtle depth offset adds 2.5D parallax
+  const layerTransform = (depthBias: number) =>
+    `scale(${totalZoom}) translate3d(${clampedPanX - px * depthBias}%, ${
+      clampedPanY - py * depthBias
     }%, 0)`;
 
   const triggerZone = (id: PolygonObjectZone["id"]) => {
@@ -268,14 +203,14 @@ export default function AnimeWorldStage({
               dragState.current.moved = true;
             }
             const nextX = THREE.MathUtils.clamp(
-              dragState.current.baseX + (dx / window.innerWidth) * 16,
-              -9,
-              9
+              dragState.current.baseX + (dx / window.innerWidth) * 14,
+              -8,
+              8
             );
             const nextY = THREE.MathUtils.clamp(
-              dragState.current.baseY + (dy / window.innerHeight) * 14,
-              -7,
-              7
+              dragState.current.baseY + (dy / window.innerHeight) * 12,
+              -6,
+              6
             );
             setDragStateVal({ target: activeTarget, x: nextX, y: nextY });
           }
@@ -309,35 +244,17 @@ export default function AnimeWorldStage({
               const cur = z.target === activeTarget ? z.value : 0;
               return {
                 target: activeTarget,
-                value: THREE.MathUtils.clamp(cur - e.deltaY * 0.001, -0.05, 0.35),
+                value: THREE.MathUtils.clamp(cur - e.deltaY * 0.001, 0, 0.32),
               };
             });
           }
         }}
       >
         <div className="relative h-full min-w-[960px] w-full md:min-w-0">
-          {/* LAYER 0 (Depth 0.16): Exterior Sunset Sky behind the Window Cutout */}
+          {/* LAYER 1: Base Room Shell, Sunset Window, Floor, Bed & Desk */}
           <div
             className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-            style={{ transform: layerTransform(0.16) }}
-          >
-            <div
-              className="absolute overflow-hidden"
-              style={{ left: "0%", top: "0%", width: "52%", height: "58%" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/anime-world/sky-sunset.jpg"
-                alt=""
-                className="h-full w-full object-cover scale-110"
-              />
-            </div>
-          </div>
-
-          {/* LAYER 1 (Depth 0.48): Room Shell, Floor, Bed & Desk (Window Sky Keyed Transparent) */}
-          <div
-            className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-            style={{ transform: layerTransform(0.48) }}
+            style={{ transform: layerTransform(0.35) }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -348,10 +265,10 @@ export default function AnimeWorldStage({
             />
           </div>
 
-          {/* LAYER 2 (Depth 0.54): Independent Wall Objects (Bookshelf & Corkboard) */}
+          {/* LAYER 2: Independent Wall Objects (Bookshelf & Corkboard) */}
           <div
             className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-            style={{ transform: layerTransform(0.54) }}
+            style={{ transform: layerTransform(0.5) }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -379,56 +296,111 @@ export default function AnimeWorldStage({
             />
           </div>
 
-          {/* LAYER 3 (Depth 0.62): Independent Gently Swaying Curtains & Lamp/Steam FX */}
-          <div
-            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-            style={{ transform: layerTransform(0.62) }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/anime-world/layers/curtain-left.png"
-              alt=""
-              className={`absolute inset-0 h-full w-full object-cover ${
-                reducedMotion ? "" : "animate-curtain-sway"
-              }`}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/anime-world/layers/curtain-right.png"
-              alt=""
-              className={`absolute inset-0 h-full w-full object-cover ${
-                reducedMotion ? "" : "animate-curtain-sway"
-              }`}
-              style={{ animationDelay: "-2.4s" }}
-            />
-
-            {/* Subtle Warm Bedside Lamp Glow */}
-            <div
-              className="absolute rounded-full blur-xl"
-              style={{
-                left: "60.5%",
-                top: "44%",
-                width: "7%",
-                height: "12%",
-                background:
-                  "radial-gradient(circle, rgba(255,212,135,0.42) 0%, transparent 72%)",
-                animation: reducedMotion ? undefined : "pulse 4.2s ease-in-out infinite",
-              }}
-            />
-
-            <canvas ref={fxCanvasRef} className="absolute inset-0 h-full w-full" />
-          </div>
-
-          {/* LAYER 4 & 5 (Depth 0.72): Exact Object-Shaped SVG Polygon Hitboxes + Aligned Interactive Screens */}
+          {/* LAYER 3: Window-Clipped Outdoor Breeze + Cup-Anchored Coffee Steam + Interactive Hitboxes */}
           <div
             className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
-            style={{ transform: layerTransform(0.72) }}
+            style={{ transform: layerTransform(0.35) }}
           >
             <svg
               viewBox="0 0 1376 768"
               preserveAspectRatio="xMidYMid slice"
               className="h-full w-full"
             >
+              <defs>
+                {/* Clip outdoor animations strictly to the glass panes behind the window frame */}
+                <clipPath id="window-glass-clip">
+                  <polygon points="122,74 334,94 334,356 122,374" />
+                  <polygon points="370,96 524,110 524,346 370,358" />
+                </clipPath>
+              </defs>
+
+              {/* Outdoor Scenery Breeze (strictly behind window frame) */}
+              <g clipPath="url(#window-glass-clip)" className="pointer-events-none">
+                {/* Slow drifting warm sunset cloud wisps */}
+                <g className={reducedMotion ? "" : "animate-cloud-drift"}>
+                  <ellipse
+                    cx="235"
+                    cy="158"
+                    rx="72"
+                    ry="14"
+                    fill="rgba(255, 224, 198, 0.22)"
+                  />
+                  <ellipse
+                    cx="438"
+                    cy="178"
+                    rx="58"
+                    ry="11"
+                    fill="rgba(255, 208, 188, 0.2)"
+                  />
+                </g>
+
+                {/* Softly swaying outer tree-leaf clusters */}
+                <g className={reducedMotion ? "" : "animate-leaf-sway"}>
+                  <ellipse
+                    cx="228"
+                    cy="292"
+                    rx="28"
+                    ry="14"
+                    fill="rgba(164, 152, 118, 0.24)"
+                  />
+                  <ellipse
+                    cx="442"
+                    cy="274"
+                    rx="24"
+                    ry="12"
+                    fill="rgba(164, 152, 118, 0.22)"
+                  />
+                </g>
+
+                {/* Tiny golden-hour outdoor drifting pollen/leaf motes */}
+                {!reducedMotion &&
+                  [
+                    { cx: 185, cy: 235, delay: "0s" },
+                    { cx: 280, cy: 205, delay: "-2.4s" },
+                    { cx: 410, cy: 240, delay: "-4.8s" },
+                  ].map((mote, i) => (
+                    <circle
+                      key={i}
+                      cx={mote.cx}
+                      cy={mote.cy}
+                      r="2.1"
+                      fill="rgba(255, 236, 196, 0.72)"
+                      className="animate-outdoor-mote"
+                      style={{ animationDelay: mote.delay }}
+                    />
+                  ))}
+              </g>
+
+              {/* Delicate Coffee Cup Steam anchored directly to mug rim (1178, 416) */}
+              {!reducedMotion && (
+                <g transform="translate(1178, 416)" className="pointer-events-none">
+                  <path
+                    d="M -3 0 C -6 -10, 4 -18, -1 -28"
+                    fill="none"
+                    stroke="rgba(255, 246, 236, 0.62)"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    className="animate-steam-1"
+                  />
+                  <path
+                    d="M 2 2 C 6 -9, -4 -19, 3 -31"
+                    fill="none"
+                    stroke="rgba(255, 246, 236, 0.5)"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    className="animate-steam-2"
+                  />
+                  <path
+                    d="M 0 1 C -4 -12, 5 -22, 0 -34"
+                    fill="none"
+                    stroke="rgba(255, 246, 236, 0.42)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    className="animate-steam-3"
+                  />
+                </g>
+              )}
+
               {/* Subtle Natural Screen Illumination on MacBook & Studio Display */}
               <polygon
                 points="1026,334 1112,340 1106,414 1020,404"
@@ -476,7 +448,44 @@ export default function AnimeWorldStage({
             </svg>
           </div>
 
-          {/* LAYER 6 (Depth 0.78): Animated Living Companion Coco on Rug & Oak Floor */}
+          {/* LAYER 4: Independent Gently Swaying Curtains (Rods & Rings Fixed) */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-10"
+            style={{ transform: layerTransform(0.55) }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/curtain-left.png"
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover ${
+                reducedMotion ? "" : "animate-curtain-left"
+              }`}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/anime-world/layers/curtain-right.png"
+              alt=""
+              className={`absolute inset-0 h-full w-full object-cover ${
+                reducedMotion ? "" : "animate-curtain-right"
+              }`}
+            />
+
+            {/* Subtle Warm Bedside Lamp Glow */}
+            <div
+              className="absolute rounded-full blur-xl"
+              style={{
+                left: "60.5%",
+                top: "44%",
+                width: "7%",
+                height: "12%",
+                background:
+                  "radial-gradient(circle, rgba(255,212,135,0.42) 0%, transparent 72%)",
+                animation: reducedMotion ? undefined : "pulse 4.2s ease-in-out infinite",
+              }}
+            />
+          </div>
+
+          {/* LAYER 5: Animated Living Companion Coco on Rug & Oak Floor */}
           <div
             className="pointer-events-auto absolute z-10 transition-transform duration-500 ease-out will-change-transform"
             style={{
@@ -484,7 +493,7 @@ export default function AnimeWorldStage({
               bottom: "6%",
               width: "44%",
               height: "36%",
-              transform: layerTransform(0.78),
+              transform: layerTransform(0.65),
             }}
           >
             <Canvas
@@ -522,10 +531,10 @@ export default function AnimeWorldStage({
             </Canvas>
           </div>
 
-          {/* LAYER 7 (Depth 0.94): Independent Foreground Occlusion Layers (Chair, Left Dresser & Plant) */}
+          {/* LAYER 6: Foreground Occlusion Layers (Aligned with Camera Pan so Chair Never Detaches) */}
           <div
             className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
-            style={{ transform: layerTransform(0.94) }}
+            style={{ transform: layerTransform(0.75) }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
