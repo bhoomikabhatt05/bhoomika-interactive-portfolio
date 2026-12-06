@@ -43,7 +43,7 @@ const POLYGON_ZONES: PolygonObjectZone[] = [
   {
     id: "about",
     label: "About Me",
-    points: "245,420 670,322 854,336 854,448 744,520 406,636 245,550",
+    points: "245,420 670,322 854,336 854,448 720,510 385,545 245,540",
     fill: "rgba(255, 240, 224, 0.08)",
   },
   {
@@ -298,13 +298,13 @@ export default function AnimeWorldStage({
 
           {/* LAYER 3: Window-Clipped Outdoor Breeze + Cup-Anchored Coffee Steam + Interactive Hitboxes */}
           <div
-            className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-20"
+            className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out will-change-transform z-30"
             style={{ transform: layerTransform(0.35) }}
           >
             <svg
               viewBox="0 0 1376 768"
               preserveAspectRatio="xMidYMid slice"
-              className="h-full w-full"
+              className="pointer-events-none h-full w-full"
             >
               <defs>
                 {/* Clip outdoor animations strictly to the glass panes behind the window frame */}
@@ -414,7 +414,7 @@ export default function AnimeWorldStage({
                 aria-label="Open Projects Monitor"
                 points="1144,274 1298,280 1294,398 1140,384"
                 fill={hoveredObj === "projects" ? "rgba(255, 228, 190, 0.18)" : "transparent"}
-                className="cursor-pointer transition-all duration-300 focus:outline-none"
+                className="pointer-events-auto cursor-pointer transition-all duration-300 focus:outline-none"
                 onClick={() => triggerZone("projects")}
                 onMouseEnter={() => setHoveredObj("projects")}
                 onMouseLeave={() => setHoveredObj(null)}
@@ -432,7 +432,7 @@ export default function AnimeWorldStage({
                     points={zone.points}
                     fill={isHovered ? zone.fill : "transparent"}
                     stroke="transparent"
-                    className="cursor-pointer transition-all duration-200 focus:outline-none"
+                    className="pointer-events-auto cursor-pointer transition-all duration-200 focus:outline-none"
                     onClick={() => triggerZone(zone.id)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -487,12 +487,13 @@ export default function AnimeWorldStage({
 
           {/* LAYER 5: Animated Living Companion Coco on Rug & Oak Floor */}
           <div
-            className="pointer-events-auto absolute z-10 transition-transform duration-500 ease-out will-change-transform"
+            data-interactive="true"
+            className="pointer-events-auto absolute z-[25] transition-transform duration-500 ease-out will-change-transform"
             style={{
-              left: "26%",
-              bottom: "6%",
-              width: "44%",
-              height: "36%",
+              left: "25%",
+              bottom: "4%",
+              width: "46%",
+              height: "35%",
               transform: layerTransform(0.65),
             }}
           >

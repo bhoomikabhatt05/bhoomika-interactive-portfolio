@@ -418,6 +418,7 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
     <group
       ref={rootRef}
       position={[-0.3, 0.005, 0.35]}
+      scale={[1.45, 1.45, 1.45]}
       onClick={handleClick}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -430,6 +431,12 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
         document.body.style.cursor = "auto";
       }}
     >
+      {/* Invisible generous hit target so clicking/tapping Coco always registers */}
+      <mesh position={[0, 0.2, 0.02]}>
+        <sphereGeometry args={[0.27, 12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
       {/* Feathered Soft Ground Contact Shadow */}
       <mesh ref={shadowRef} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.15, 0.9, 1]}>
         <planeGeometry args={[0.54, 0.54]} />
@@ -551,10 +558,10 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
       </group>
 
       {(showIntro || hovered) && (
-        <Html position={[0, 0.56, 0]} center distanceFactor={4.5}>
+        <Html position={[0, 0.62, 0]} center distanceFactor={2.8}>
           <div className="pointer-events-none w-max rounded-full border border-[#F0A6CA]/55 bg-[#0F1629]/92 px-3 py-1 text-center shadow-lg backdrop-blur-md">
             <p className="text-[11px] font-semibold text-[#FAF3E8]">
-              Hi! I&apos;m Coco 🐾
+              Hi, I am Coco 🐾
             </p>
           </div>
         </Html>
