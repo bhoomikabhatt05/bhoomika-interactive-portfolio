@@ -94,6 +94,24 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
   const outerEarGeo = useMemo(() => createSpitzEarGeometry(1), []);
   const innerEarGeo = useMemo(() => createSpitzEarGeometry(0.62), []);
 
+  const softShadowTex = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+    grad.addColorStop(0, "rgba(62, 42, 36, 0.36)");
+    grad.addColorStop(0.55, "rgba(62, 42, 36, 0.16)");
+    grad.addColorStop(1, "rgba(62, 42, 36, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
+
   const tailGeo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
@@ -125,10 +143,11 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
       outerEarGeo.dispose();
       innerEarGeo.dispose();
       tailGeo.dispose();
+      softShadowTex?.dispose();
       document.body.style.cursor = "auto";
       if (speechTimerRef.current) clearTimeout(speechTimerRef.current);
     };
-  }, [toonGrad, torsoGeo, outerEarGeo, innerEarGeo, tailGeo]);
+  }, [toonGrad, torsoGeo, outerEarGeo, innerEarGeo, tailGeo, softShadowTex]);
 
   const pickNextBehavior = () => {
     const cur = ai.current;
@@ -411,32 +430,38 @@ export default function CocoDog({ reducedMotion }: CocoDogProps) {
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Ground Contact Shadow */}
-      <mesh ref={shadowRef} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.24, 24]} />
-        <meshBasicMaterial color="#1E1420" transparent opacity={0.38} />
+      {/* Feathered Soft Ground Contact Shadow */}
+      <mesh ref={shadowRef} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.15, 0.9, 1]}>
+        <planeGeometry args={[0.54, 0.54]} />
+        <meshBasicMaterial
+          map={softShadowTex ?? undefined}
+          color="#3E2A24"
+          transparent
+          opacity={softShadowTex ? 0.95 : 0.28}
+          depthWrite={false}
+        />
       </mesh>
 
-      {/* Anime-Game Cel-Shaded White Indian Spitz */}
+      {/* Anime-Game Cel-Shaded Companion */}
       <group ref={bodyRef} position={[0, 0.195, 0]}>
-        {/* Sculpted Torso + Subtle Ink Outline */}
+        {/* Sculpted Torso + Warm Sepia Ink Outline */}
         <mesh geometry={torsoGeo} castShadow receiveShadow>
-          <meshToonMaterial color="#FFFFFF" gradientMap={toonGrad} />
+          <meshToonMaterial color="#FCF5ED" gradientMap={toonGrad} />
         </mesh>
-        <mesh geometry={torsoGeo} scale={[1.04, 1.04, 1.03]}>
-          <meshBasicMaterial color="#3A293D" side={THREE.BackSide} />
+        <mesh geometry={torsoGeo} scale={[1.035, 1.035, 1.028]}>
+          <meshBasicMaterial color="#4D352C" side={THREE.BackSide} />
         </mesh>
 
-        {/* Neck & Sculpted Spitz Head */}
+        {/* Neck & Sculpted Head */}
         <group ref={neckRef} position={[0, 0.095, 0.165]}>
           <group ref={headRef} position={[0, 0.052, 0.028]}>
             <mesh scale={[1.05, 0.96, 1.02]} castShadow>
               <sphereGeometry args={[0.094, 20, 20]} />
-              <meshToonMaterial color="#FFFFFF" gradientMap={toonGrad} />
+              <meshToonMaterial color="#FCF5ED" gradientMap={toonGrad} />
             </mesh>
-            <mesh scale={[1.09, 1.0, 1.06]}>
+            <mesh scale={[1.085, 0.995, 1.055]}>
               <sphereGeometry args={[0.094, 18, 18]} />
-              <meshBasicMaterial color="#3A293D" side={THREE.BackSide} />
+              <meshBasicMaterial color="#4D352C" side={THREE.BackSide} />
             </mesh>
 
             {/* Tapered Spitz Snout */}

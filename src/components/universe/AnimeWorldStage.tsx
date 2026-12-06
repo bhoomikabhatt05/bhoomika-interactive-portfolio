@@ -42,7 +42,7 @@ interface PolygonObjectZone {
   fill: string;
 }
 
-// Exact perspective polygon coordinates mapped to 1376x768 room canvas
+// Exact perspective polygon coordinates mapped to 1376x768 room canvas (invisible hitboxes)
 const POLYGON_ZONES: PolygonObjectZone[] = [
   {
     id: "about",
@@ -51,8 +51,8 @@ const POLYGON_ZONES: PolygonObjectZone[] = [
     points: "245,420 670,322 854,336 854,448 744,520 406,636 245,550",
     tooltipX: "40%",
     tooltipY: "42%",
-    stroke: "rgba(240, 166, 202, 0.78)",
-    fill: "rgba(240, 166, 202, 0.14)",
+    stroke: "transparent",
+    fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "skills",
@@ -61,8 +61,8 @@ const POLYGON_ZONES: PolygonObjectZone[] = [
     points: "642,146 905,118 905,258 642,258",
     tooltipX: "56%",
     tooltipY: "11%",
-    stroke: "rgba(184, 169, 232, 0.82)",
-    fill: "rgba(184, 169, 232, 0.16)",
+    stroke: "transparent",
+    fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "contact",
@@ -71,8 +71,8 @@ const POLYGON_ZONES: PolygonObjectZone[] = [
     points: "786,342 904,342 904,588 786,588",
     tooltipX: "61%",
     tooltipY: "40%",
-    stroke: "rgba(253, 186, 116, 0.82)",
-    fill: "rgba(253, 186, 116, 0.16)",
+    stroke: "transparent",
+    fill: "rgba(255, 226, 175, 0.14)",
   },
   {
     id: "experience",
@@ -81,18 +81,19 @@ const POLYGON_ZONES: PolygonObjectZone[] = [
     points: "1052,128 1292,104 1292,272 1052,294",
     tooltipX: "84%",
     tooltipY: "10%",
-    stroke: "rgba(253, 186, 116, 0.82)",
-    fill: "rgba(253, 186, 116, 0.16)",
+    stroke: "transparent",
+    fill: "rgba(255, 240, 224, 0.08)",
   },
   {
     id: "projects",
     label: "Projects",
     subtitle: "MacBook & Studio Display",
-    points: "996,268 1308,274 1308,438 996,422",
+    // Laptop + Studio Display screens themselves are the interactive targets
+    points: "1020,330 1116,336 1116,416 1018,408",
     tooltipX: "83%",
     tooltipY: "31%",
-    stroke: "rgba(240, 166, 202, 0.85)",
-    fill: "rgba(240, 166, 202, 0.15)",
+    stroke: "transparent",
+    fill: "transparent",
   },
 ];
 
@@ -231,8 +232,6 @@ export default function AnimeWorldStage({
       onSelectPanel(id);
     }
   };
-
-  const activeZone = POLYGON_ZONES.find((z) => z.id === hoveredObj) ?? null;
 
   return (
     <div className="relative w-full min-h-[145dvh] bg-[#161221] select-none">
@@ -430,20 +429,23 @@ export default function AnimeWorldStage({
               preserveAspectRatio="xMidYMid slice"
               className="h-full w-full"
             >
-              {/* Functional Interactive MacBook & Studio Display Screens (pixel-locked to 1376x768) */}
+              {/* Subtle Natural Screen Illumination on MacBook & Studio Display */}
               <polygon
                 points="1026,334 1112,340 1106,414 1020,404"
-                fill={hoveredObj === "projects" ? "rgba(240, 166, 202, 0.25)" : "rgba(255, 255, 255, 0.03)"}
-                stroke={hoveredObj === "projects" ? "rgba(240, 166, 202, 0.85)" : "transparent"}
-                strokeWidth={2}
-                className="pointer-events-none transition-all duration-200"
+                fill={hoveredObj === "projects" ? "rgba(255, 228, 190, 0.24)" : "transparent"}
+                className="pointer-events-none transition-all duration-300"
               />
               <polygon
+                data-interactive="true"
+                role="button"
+                tabIndex={0}
+                aria-label="Open Projects Monitor"
                 points="1144,274 1298,280 1294,398 1140,384"
-                fill={hoveredObj === "projects" ? "rgba(253, 186, 116, 0.22)" : "rgba(255, 255, 255, 0.03)"}
-                stroke={hoveredObj === "projects" ? "rgba(253, 186, 116, 0.85)" : "transparent"}
-                strokeWidth={2}
-                className="pointer-events-none transition-all duration-200"
+                fill={hoveredObj === "projects" ? "rgba(255, 228, 190, 0.18)" : "transparent"}
+                className="cursor-pointer transition-all duration-300 focus:outline-none"
+                onClick={() => triggerZone("projects")}
+                onMouseEnter={() => setHoveredObj("projects")}
+                onMouseLeave={() => setHoveredObj(null)}
               />
 
               {POLYGON_ZONES.map((zone) => {
@@ -457,9 +459,7 @@ export default function AnimeWorldStage({
                     aria-label={`Open ${zone.label}`}
                     points={zone.points}
                     fill={isHovered ? zone.fill : "transparent"}
-                    stroke={isHovered ? zone.stroke : "transparent"}
-                    strokeWidth={3}
-                    strokeLinejoin="round"
+                    stroke="transparent"
                     className="cursor-pointer transition-all duration-200 focus:outline-none"
                     onClick={() => triggerZone(zone.id)}
                     onKeyDown={(e) => {
@@ -474,15 +474,6 @@ export default function AnimeWorldStage({
                 );
               })}
             </svg>
-
-            {activeZone && (
-              <div
-                className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#0F1629]/92 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF3E8] shadow-xl backdrop-blur-md"
-                style={{ left: activeZone.tooltipX, top: activeZone.tooltipY }}
-              >
-                {activeZone.label} · {activeZone.subtitle}
-              </div>
-            )}
           </div>
 
           {/* LAYER 6 (Depth 0.78): Animated Living Companion Coco on Rug & Oak Floor */}

@@ -11,10 +11,10 @@ export interface TextureSet {
  */
 export function createAnimeToonGradient(): THREE.DataTexture {
   const colors = new Uint8Array([
-    155, 145, 168, 255, // soft plum shadow
-    198, 188, 206, 255, // midtone
-    235, 228, 232, 255, // lit
-    255, 250, 244, 255, // warm highlight
+    214, 188, 182, 255, // warm dusty-peach shadow matching room sunset
+    238, 222, 214, 255, // warm cream midtone
+    251, 243, 234, 255, // lit cream-white
+    255, 251, 245, 255, // golden-hour highlight
   ]);
   const tex = new THREE.DataTexture(colors, 4, 1, THREE.RGBAFormat);
   tex.minFilter = THREE.NearestFilter;
